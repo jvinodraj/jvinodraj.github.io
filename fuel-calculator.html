@@ -132,6 +132,22 @@
     return h > 0 ? h + 'h ' + m + 'm' : m + 'm';
   }
 
+  // Pre-fill from query params: ?distance=21.1&pace=6:22
+  (function prefillFromQuery() {
+    var params = new URLSearchParams(window.location.search);
+    var dist = params.get('distance');
+    var pace = params.get('pace');
+    if (dist) {
+      var sel = document.getElementById('distance');
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === dist) { sel.selectedIndex = i; break; }
+      }
+    }
+    if (pace) {
+      document.getElementById('pace').value = pace;
+    }
+  })();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var weight = parseFloat(document.getElementById('weight').value) || 0;
