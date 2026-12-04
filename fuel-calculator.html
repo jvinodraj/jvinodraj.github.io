@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Race Fuel Calculator | Projects | Vinodraj Jayaraman</title>
+<meta name="description" content="Estimate race-day carb fueling: breakfast, during-race intake and post-race recovery based on your weight and distance.">
+<link rel="canonical" href="https://jvinodraj.github.io/fuel-calculator.html">
+<meta property="og:title" content="Race Fuel Calculator | Projects | Vinodraj Jayaraman">
+<meta property="og:description" content="Estimate race-day carb fueling: breakfast, during-race intake and post-race recovery based on your weight and distance.">
+<meta property="og:url" content="https://jvinodraj.github.io/fuel-calculator.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/analytics.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">Vinodraj Jayaraman</a>
+    <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="projects.html">Projects</a></li><li><a href="blog.html">Blog</a></li><li><a href="resume.html">Resume</a></li><li><a href="contact.html">Contact</a></li></ul>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#9680;</button>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <header class="page-head">
+    <p class="eyebrow">Projects · Race fuel calculator</p>
+    <h1>Race fuel calculator</h1>
+    <p class="lead">Estimate carbs before, during and after a race. Based on the half-marathon template: carbs at every meal the day before, ~2 g/kg breakfast 3 hours out, 30–60 g/hour during, and carbs plus protein within an hour after finishing. Rehearse on your longest training run &mdash; don&rsquo;t try anything new on race day.</p>
+  </header>
+
+  <section class="section">
+    <form id="fuel-form" class="card">
+      <div class="section-head" style="margin-bottom:1.25rem">
+        <h2>Your details</h2>
+      </div>
+      <div class="grid" style="gap:1rem">
+        <div>
+          <label for="weight" class="muted" style="display:block;margin-bottom:.35rem;font-size:.9rem">Weight (kg)</label>
+          <input type="number" id="weight" min="30" max="200" step="0.1" value="70" required>
+        </div>
+        <div>
+          <label for="distance" class="muted" style="display:block;margin-bottom:.35rem;font-size:.9rem">Race distance</label>
+          <select id="distance" required>
+            <option value="5">5 km</option>
+            <option value="10">10 km</option>
+            <option value="21.1">Half marathon (21.1 km)</option>
+            <option value="42.2">Marathon (42.2 km)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pace" class="muted" style="display:block;margin-bottom:.35rem;font-size:.9rem">Race pace (min/km)</label>
+          <input type="text" id="pace" placeholder="6:22" pattern="[1-9][0-9]?:[0-5][0-9]" value="6:00" required>
+        </div>
+      </div>
+      <button type="submit" class="btn" style="margin-top:1rem">Calculate</button>
+    </form>
+  </section>
+
+  <section class="section" id="results" style="display:none">
+    <div class="section-head">
+      <h2>Fueling plan</h2>
+    </div>
+    <div class="grid" style="gap:1rem">
+      <article class="card">
+        <h3 style="margin-top:0">Day before &mdash; carbs at every meal</h3>
+        <p class="muted" style="margin-bottom:.75rem">Rice, pasta, bread, potatoes. Make lunch the biggest meal so you sleep comfortably and still top up glycogen.</p>
+        <p><strong id="day-before-note"></strong></p>
+      </article>
+      <article class="card">
+        <h3 style="margin-top:0">Race morning &mdash; 3 hours before</h3>
+        <p class="muted" style="margin-bottom:.75rem">About <strong>2 g carbs per kg</strong> of body weight. Low fibre, low fat, easy to digest.</p>
+        <p><strong id="breakfast-carbs"></strong> carbs &middot; <strong id="breakfast-foods"></strong></p>
+      </article>
+      <article class="card">
+        <h3 style="margin-top:0">15 minutes before</h3>
+        <p class="muted" style="margin-bottom:.75rem">Just a few sips of water, not a full litre.</p>
+        <p><strong id="pre-race"></strong></p>
+      </article>
+      <article class="card">
+        <h3 style="margin-top:0">During the race</h3>
+        <p class="muted" style="margin-bottom:.75rem" id="during-guidance">Fueling guidance based on your expected duration.</p>
+        <p><strong id="during-hour"></strong> per hour &middot; <strong id="during-gel"></strong></p>
+        <p id="during-total" class="muted" style="font-size:.9rem"></p>
+        <p id="during-range" class="muted" style="font-size:.9rem;margin-top:.4rem"></p>
+      </article>
+      <article class="card">
+        <h3 style="margin-top:0">After the finish</h3>
+        <p class="muted" style="margin-bottom:.75rem">Carbs plus protein within one hour.</p>
+        <p><strong id="post-race"></strong></p>
+      </article>
+      <article class="card">
+        <h3 style="margin-top:0">Estimated finish time</h3>
+        <p class="muted" style="margin-bottom:.75rem" id="est-pace-note">Based on your entered pace.</p>
+        <p><strong id="est-time"></strong></p>
+      </article>
+    </div>
+    <div class="actions" style="margin-top:1rem">
+      <a class="btn secondary" href="blog.html">All posts &rarr;</a>
+    </div>
+    <p class="muted" style="margin-top:1.5rem;font-size:.85rem">Template is a starting point, not one-size-fits-all. Slower runners may need more total fuel; gut sensitivity, heat, humidity and conditions like diabetes change needs. Practice water and electrolytes in training, not just gels.</p>
+  </section>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; 2026 Vinodraj Jayaraman &middot; Chennai, India</span>
+    <span><a href="https://github.com/jvinodraj" target="_blank" rel="noopener noreferrer">GitHub</a> &middot; <a href="https://www.linkedin.com/in/vinodrajj/" target="_blank" rel="noopener noreferrer">LinkedIn</a> &middot; <a href="mailto:vinodraj.j@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script>
+(function () {
+  var form = document.getElementById('fuel-form');
+  var results = document.getElementById('results');
+
+  function fmt(n) { return n.toFixed ? n.toFixed(0) : n; }
+
+  function minsToHm(totalMinutes) {
+    var h = Math.floor(totalMinutes / 60);
+    var m = Math.round(totalMinutes % 60);
+    return h > 0 ? h + 'h ' + m + 'm' : m + 'm';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var weight = parseFloat(document.getElementById('weight').value) || 0;
+    var distance = parseFloat(document.getElementById('distance').value) || 0;
+    var paceRaw = document.getElementById('pace').value.trim();
+    var paceParts = paceRaw.split(':');
+    var pace = parseFloat(paceParts[0]) + (paceParts[1] ? parseInt(paceParts[1], 10) / 60 : 0);
+
+    // Day before: carbs at every meal, lunch the biggest. Guidance only.
+    document.getElementById('day-before-note').textContent = 'Carbs at every meal (rice, pasta, bread, potatoes). Make lunch the biggest meal.';
+
+    // Race morning: ~2 g carbs per kg body weight.
+    var breakfastCarbs = (2 * weight).toFixed(0);
+    document.getElementById('breakfast-carbs').textContent = breakfastCarbs + ' g carbs';
+    var breakfastFoods = weight <= 60 ? 'White bread, jam, banana' : 'White bread, jam, banana (scale up as needed)';
+    document.getElementById('breakfast-foods').textContent = breakfastFoods;
+
+    // 15 min before: few sips of water only.
+    document.getElementById('pre-race').textContent = 'A few sips of water only.';
+
+    // Expected duration from your entered pace (not a fixed assumption).
+    var estMinutes = distance * pace;
+    var estHours = estMinutes / 60;
+    var paceDisplay = paceRaw;
+    document.getElementById('est-pace-note').textContent = 'Pace: ' + paceDisplay + ' min/km.';
+    document.getElementById('est-time').textContent = minsToHm(estMinutes) + ' (' + paceDisplay + ' min/km)';
+
+    // During-race fueling based on expected duration (World Athletics / IAAF tiers).
+    // Gels shown are 25 g each.
+    var GEL_G = 25;
+    var tier, rangeText, gelsPerHour, carbsPerHour, totalGels, duringText, totalCarbs, avgPerHour;
+    if (estMinutes <= 75) {
+      tier = 'short';
+      rangeText = 'Optional small carb intake or carb mouth rinse — water is usually enough.';
+      gelsPerHour = 0;
+      carbsPerHour = 0;
+      totalGels = 0;
+      totalCarbs = 0;
+      avgPerHour = 0;
+      duringText = 'Under ~75 min: small amounts only, if any.';
+    } else if (estMinutes <= 150) {
+      tier = 'medium';
+      rangeText = '30–60 g carbs per hour.';
+      var mid = Math.round((30 + 60) / 2);
+      carbsPerHour = mid;
+      totalGels = Math.round(mid * estHours / GEL_G); // round once on total race carbs
+      if (totalGels < 1) totalGels = 1;
+      totalCarbs = totalGels * GEL_G;
+      avgPerHour = totalCarbs / estHours;
+      gelsPerHour = totalGels / estHours;
+      duringText = mid + ' g carbs per hour (midpoint of 30–60 g/h range).';
+    } else {
+      tier = 'long';
+      rangeText = 'Up to 90 g carbs per hour when tolerated and practiced.';
+      var high = Math.min(90, Math.round(weight * 1.0));
+      carbsPerHour = high;
+      totalGels = Math.round(high * estHours / GEL_G); // round once on total race carbs
+      if (totalGels < 1) totalGels = 1;
+      totalCarbs = totalGels * GEL_G;
+      avgPerHour = totalCarbs / estHours;
+      gelsPerHour = totalGels / estHours;
+      duringText = high + ' g carbs per hour. Train your gut for this before race day.';
+    }
+    document.getElementById('during-guidance').textContent = duringText;
+    document.getElementById('during-hour').textContent = carbsPerHour > 0 ? carbsPerHour + ' g carbs target' : 'Small amounts only';
+    document.getElementById('during-gel').textContent = gelsPerHour > 0 ? gelsPerHour.toFixed(1) + ' gel(s) per hour (' + GEL_G + ' g each)' : 'No gels';
+    document.getElementById('during-range').textContent = rangeText;
+    document.getElementById('during-total').textContent = totalGels > 0 ? 'About ' + totalGels + ' gel(s) across the race = ' + totalCarbs + ' g carbs total (~' + avgPerHour.toFixed(0) + ' g/h actual).' : 'No gels needed.';
+
+    // After: carbs plus protein within one hour.
+    document.getElementById('post-race').textContent = 'Carbs plus protein within one hour of finishing.';
+
+    results.style.display = 'block';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();
+</script>
+</body>
+</html>
