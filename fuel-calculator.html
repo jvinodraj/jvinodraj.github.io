@@ -29,6 +29,9 @@
 "operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
 "author":{"@type":"Person","name":"Vinodraj Jayaraman"}}
 </script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many carbs for a half marathon?","acceptedAnswer":{"@type":"Answer","text":"About 30–60 g carbs per hour while running, so roughly 60–90 g total for a 1h 45m–2h half. Pair that with ~2 g/kg breakfast 3 hours before and carbs at every meal the day before."}},{"@type":"Question","name":"How many gels for a marathon?","acceptedAnswer":{"@type":"Answer","text":"For races over 2.5 hours, target 60–90 g carbs per hour if your gut is trained for it. At 25 g per gel that's about 2–4 gels per hour — roughly 8–16 gels across a 4-hour marathon. Start lower in training and build up."}},{"@type":"Question","name":"What should I eat 3 hours before a race?","acceptedAnswer":{"@type":"Answer","text":"About 2 g carbs per kg of body weight — low fibre, low fat, easy to digest. Example: 2 slices white bread + jam + 1 banana (≈70–80 g carbs). Nothing new on race day."}}]}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -65,7 +68,11 @@
             <option value="10">10 km</option>
             <option value="21.1">Half marathon (21.1 km)</option>
             <option value="42.2">Marathon (42.2 km)</option>
+            <option value="custom">Custom distance…</option>
           </select>
+          <input type="number" id="distance-custom" min="1" max="100" step="0.1"
+                 placeholder="Distance in km" aria-label="Custom distance in km"
+                 style="display:none;margin-top:.5rem">
         </div>
         <div>
           <label for="pace-min" class="muted" style="display:block;margin-bottom:.35rem;font-size:.9rem">Race pace (min/km)</label>
@@ -204,6 +211,21 @@ General guidance, not medical advice. Talk to a doctor or dietitian first if you
   paceMin.addEventListener('change', syncPace);
   paceSec.addEventListener('change', syncPace);
 
+  var distSel = document.getElementById('distance');
+  var distCustom = document.getElementById('distance-custom');
+  function getDistance() {
+    return parseFloat(distSel.value === 'custom' ? distCustom.value : distSel.value) || 0;
+  }
+  function toggleCustom() {
+    var on = distSel.value === 'custom';
+    distCustom.style.display = on ? '' : 'none';
+    distCustom.required = on;
+  }
+  distSel.addEventListener('change', function () {
+    toggleCustom();
+    if (distSel.value === 'custom') distCustom.focus();
+  });
+
   // Pre-fill from query params: ?distance=21.1&pace=6:22
   (function prefillFromQuery() {
     var params = new URLSearchParams(window.location.search);
@@ -211,9 +233,15 @@ General guidance, not medical advice. Talk to a doctor or dietitian first if you
     var pace = params.get('pace');
     var weight = params.get('weight');
     if (dist) {
-      var sel = document.getElementById('distance');
-      for (var i = 0; i < sel.options.length; i++) {
-        if (sel.options[i].value === dist) { sel.selectedIndex = i; break; }
+      var matched = false;
+      for (var i = 0; i < distSel.options.length; i++) {
+        if (distSel.options[i].value === dist) { distSel.selectedIndex = i; matched = true; break; }
+      }
+      var dnum = parseFloat(dist);
+      if (!matched && dnum >= 1 && dnum <= 100) {
+        distSel.value = 'custom';
+        distCustom.value = dnum;
+        toggleCustom();
       }
     }
     if (pace) {
@@ -227,14 +255,20 @@ General guidance, not medical advice. Talk to a doctor or dietitian first if you
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var weight = parseFloat(document.getElementById('weight').value) || 0;
-    var distance = parseFloat(document.getElementById('distance').value) || 0;
+    var distance = getDistance();
     var paceRaw = document.getElementById('pace').value.trim();
     var paceParts = paceRaw.split(':');
     var pace = parseFloat(paceParts[0]) + (paceParts[1] ? parseInt(paceParts[1], 10) / 60 : 0);
 
     var err = document.getElementById('form-error');
-    if (!(pace >= 2.5 && pace <= 15)) {
-      err.textContent = 'Enter a pace between 2:30 and 15:00 min/km.';
+    if (!(pace >= 3 && pace <= 15)) {
+      err.textContent = 'Enter a pace between 3:00 and 15:00 min/km.';
+      results.style.display = 'none';
+      return;
+    }
+    err.textContent = '';
+    if (!(distance >= 1 && distance <= 100)) {
+      err.textContent = 'Enter a distance between 1 and 100 km.';
       results.style.display = 'none';
       return;
     }
@@ -318,7 +352,7 @@ General guidance, not medical advice. Talk to a doctor or dietitian first if you
 
   document.getElementById('copy-link').addEventListener('click', function () {
     var u = location.origin + location.pathname +
-      '?distance=' + encodeURIComponent(document.getElementById('distance').value) +
+      '?distance=' + encodeURIComponent(getDistance()) +
       '&pace=' + encodeURIComponent(document.getElementById('pace').value) +
       '&weight=' + encodeURIComponent(document.getElementById('weight').value);
     navigator.clipboard.writeText(u);
