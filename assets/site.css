@@ -140,6 +140,11 @@ details.certs summary { cursor: pointer; font-weight: 600; color: var(--brand); 
 .cert-list li { padding: .5rem 0; border-top: 1px solid var(--line); margin: 0; }
 .cert-list small { display: block; color: var(--muted); }
 
+/* FAQ */
+.faq-card { margin:.5rem 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface); }
+.faq-card summary { padding:.75rem 1rem;font-weight:600;cursor:pointer;list-style:none;background:var(--bg);color:var(--text); }
+.faq-card p { margin:.75rem 1rem;color:var(--text); }
+
 /* Footer */
 .site-footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
 .site-footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
