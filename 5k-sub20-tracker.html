@@ -24,13 +24,32 @@
 <style>
 :root {
   --tracker-brand: #0f766e;
-  --tracker-accent: #b45309;
+  --tracker-accent: var(--accent);
   --tracker-green: #15803d;
   --tracker-red: #b91c1c;
-  --tracker-amber: #d97706;
+  --tracker-amber: var(--accent);
 }
-.tracker-wrap { width: min(100% - 1.5rem, 1100px); margin-inline: auto; }
+:root[data-theme="dark"] {
+  --tracker-brand: #2dd4bf;
+  --tracker-accent: #fbbf24;
+  --tracker-green: #4ade80;
+  --tracker-red: #f87171;
+  --tracker-amber: #fbbf24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tracker-brand: #2dd4bf;
+    --tracker-accent: #fbbf24;
+    --tracker-green: #4ade80;
+    --tracker-red: #f87171;
+    --tracker-amber: #fbbf24;
+  }
+}
+.tracker-wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
 .tracker-section { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+@media (min-width: 641px) {
+  .tracker-section { padding: 2rem 0; }
+}
 .tracker-section:first-of-type { border-top: 0; }
 .tracker-page-head { padding: 1.5rem 0 1rem; }
 .tracker-eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--brand); margin: 0 0 .5rem; }
@@ -38,28 +57,41 @@
 .tracker-lead { font-size: 1rem; color: var(--muted); margin-bottom: 1.5rem; max-width: 60ch; }
 
 /* Tab navigation */
-.tracker-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; overflow-x: auto; }
+.tracker-tabs { display: flex; flex-wrap: nowrap; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; overflow-x: auto; scrollbar-width: none; }
 .tracker-tab { flex-shrink: 0; padding: .75rem 1rem; font-size: .9rem; font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
 .tracker-tab:hover { color: var(--text); background: var(--chip); }
 .tracker-tab.active { color: var(--brand); border-bottom-color: var(--brand); background: var(--chip); }
 
 /* Tab panels */
 .tracker-panel { display: none; }
-.tracker-panel.active { display: block; }
+.tracker-panel.active { display: block; transition: opacity 150ms ease; }
+@starting-style { .tracker-panel.active { opacity: 0; } }
 
 /* Metric cards */
 .tracker-metrics { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); margin-bottom: 1.5rem; }
 .tracker-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
 .tracker-metric { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
-.tracker-metric .metric-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25rem; }
-.tracker-metric .metric-value { font-size: 1.5rem; font-weight: 600; color: var(--text); }
-.tracker-metric .metric-sub { font-size: .8rem; color: var(--muted); margin-top: .25rem; }
+@media (min-width: 641px) {
+  .tracker-metric { padding: 1.25rem; }
+}
+.tracker-metric .metric-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25rem; }
+.tracker-metric .metric-value { font-size: 1.25rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.tracker-metric.is-primary .metric-value { font-size: 2rem; }
+.tracker-metric .metric-sub { font-size: .8125rem; color: var(--muted); margin-top: .25rem; }
 
 /* Progress bar */
 .tracker-progress { margin: 1rem 0 1.5rem; }
 .tracker-progress-label { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: .35rem; }
 .tracker-progress-bar { height: 8px; background: var(--chip); border-radius: 4px; overflow: hidden; }
 .tracker-progress-fill { height: 100%; background: var(--brand); width: 0%; transition: width .3s ease; }
+/* Phase bar */
+.tracker-phase-bar { display: flex; gap: .25rem; margin: 1rem 0 0; }
+.tracker-phase-segment { flex: 1; height: 8px; border-radius: 4px; }
+.tracker-phase-segment.completed { background: var(--tracker-green); }
+.tracker-phase-segment.current { background: var(--brand); }
+.tracker-phase-segment.repeated { background: var(--tracker-amber); }
+.tracker-phase-segment.not-started { background: var(--chip); }
+.tracker-phase-labels { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: .25rem; }
 
 /* Buttons */
 .tracker-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: 999px; font: 500 .9rem var(--font); text-decoration: none; border: 1px solid var(--line); cursor: pointer; }
@@ -70,20 +102,28 @@
 .tracker-btn.small { padding: .35rem .7rem; font-size: .85rem; }
 .tracker-btn.danger { color: var(--tracker-red); border-color: var(--tracker-red); }
 .tracker-btn.danger:hover { background: color-mix(in srgb, var(--tracker-red) 10%, transparent); }
+.tracker-btn.active { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.tracker-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.tracker-section-head h2 { margin: 0; }
 
 /* Phase cards */
-.tracker-phase { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; background: var(--surface); }
+.tracker-phase { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; background: var(--surface); }
+@media (min-width: 641px) {
+  .tracker-phase { padding: 1.25rem; }
+}
 .tracker-phase-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .75rem; }
 .tracker-phase-title { font-size: 1rem; font-weight: 600; }
-.tracker-phase-status { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
-.tracker-phase-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .75rem; }
+.tracker-phase-status { font-size: .8125rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }.tracker-phase-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .75rem; }
 .tracker-phase-item { font-size: .85rem; }
 .tracker-phase-item .item-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .tracker-phase-item .item-value { font-weight: 500; color: var(--text); }
 
 /* Expandable cards */
 .tracker-expandable { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: .75rem; background: var(--surface); overflow: hidden; }
-.tracker-expandable summary { padding: .85rem 1rem; font-weight: 600; cursor: pointer; list-style: none; background: var(--bg); color: var(--text); }
+.tracker-expandable summary { padding: .85rem 1rem; font-weight: 600; cursor: pointer; list-style: none; background: var(--bg); color: var(--text); min-height: 44px; display: flex; align-items: center; justify-content: space-between; position: relative; }
+.tracker-expandable summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform 150ms ease; }
+.tracker-expandable[open] > summary::after { transform: rotate(45deg); }
+.tracker-expandable summary:focus-visible { outline-offset: -4px; }
 .tracker-expandable summary:hover { background: var(--chip); }
 .tracker-expandable-content { padding: 1rem; }
 
@@ -94,19 +134,33 @@
 .tracker-field input, .tracker-field select, .tracker-field textarea {
   padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: .9rem;
 }
+@media (max-width: 640px) {
+  .tracker-field input, .tracker-field select, .tracker-field textarea { font-size: 1rem; }
+  .tracker-btn { min-height: 44px; }
+  .tracker-btn.small { min-height: 40px; }
+}
 .tracker-field input:focus, .tracker-field select:focus, .tracker-field textarea:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
 .tracker-field.full { grid-column: 1 / -1; }
+.tracker-hint { font-size: .8125rem; color: var(--muted); margin-top: .2rem; }
+.tracker-field.has-error input, .tracker-field.has-error select, .tracker-field.has-error textarea { border-color: var(--tracker-red); }
+.tracker-error { font-size: .8125rem; color: var(--tracker-red); margin-top: .2rem; }
 
 /* Status badges */
-.tracker-status { display: inline-block; font-size: .78rem; font-weight: 500; padding: .2rem .6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+.tracker-status { display: inline-block; font-size: .8125rem; font-weight: 500; padding: .2rem .6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
 .tracker-status.not-started { background: var(--chip); color: var(--muted); }
-.tracker-status.in-progress { background: color-mix(in srgb, var(--brand) 15%, transparent); color: var(--brand-strong); }
-.tracker-status.completed { background: color-mix(in srgb, var(--tracker-green) 15%, transparent); color: var(--tracker-green); }
-.tracker-status.repeated { background: color-mix(in srgb, var(--tracker-amber) 15%, transparent); color: var(--tracker-amber); }
+.tracker-status.not-started::before { content: '\25CF '; }
+.tracker-status.in-progress { background: var(--brand); color: var(--on-brand); }
+.tracker-status.in-progress::before { content: '\25CF '; }
+.tracker-status.completed { background: var(--tracker-green); color: var(--on-brand); }
+.tracker-status.completed::before { content: '\2713 '; }
+.tracker-status.repeated { background: var(--tracker-amber); color: var(--on-brand); }
+.tracker-status.repeated::before { content: '\21BB '; }
+.tracker-status.paused { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+.tracker-status.paused::before { content: '\23F8 '; }
 
 /* Tables */
 .tracker-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-bottom: 1rem; }
-.tracker-table th, .tracker-table td { border-bottom: 1px solid var(--line); padding: .6rem .75rem; text-align: left; }
+.tracker-table th, .tracker-table td { border-bottom: 1px solid var(--line); padding: .6rem .75rem; text-align: left; font-variant-numeric: tabular-nums; }
 .tracker-table th { font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-size: .75rem; }
 .tracker-table tr:hover { background: var(--chip); }
 
@@ -118,7 +172,9 @@
 .tracker-readiness.red .tracker-readiness-dot { background: var(--tracker-red); }
 
 /* Disclaimer */
-.tracker-disclaimer { font-size: .8rem; color: var(--muted); background: var(--chip); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-top: 1.5rem; }
+.tracker-disclaimer { font-size: .8125rem; color: var(--muted); background: var(--chip); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-top: 1.5rem; }
+.tracker-empty { text-align: center; color: var(--muted); padding: 2rem 1rem; }
+.tracker-empty p { margin: 0 0 1rem; }
 
 /* Modal */
 .tracker-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: rgba(13,21,20,.4); backdrop-filter: blur(4px); padding: 1rem; }
@@ -128,16 +184,46 @@
 .tracker-modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); line-height: 1; }
 
 /* Charts */
-.tracker-chart { height: 220px; width: 100%; margin-bottom: 1rem; }
+.tracker-chart-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; background: var(--surface); margin-bottom: 1rem; }
+.tracker-chart-card h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.tracker-chart-card .tracker-chart-caption { font-size: .8125rem; color: var(--muted); margin-bottom: .6rem; }
+.tracker-chart { height: clamp(200px, 55vw, 280px); width: 100%; margin-bottom: 0; }
 
+[hidden].tracker-btn { display: none; }
+.tracker-metric.is-primary, .tracker-targets, .tracker-phase-bar { grid-column: 1 / -1; }
+.tracker-targets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tracker-phase-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; color: var(--muted); font-size: .8125rem; }
+.tracker-phase-bar strong { display: block; color: var(--text); }
+.tracker-phase-segment { display: block; margin-bottom: .5rem; }
+.tracker-phase-segment.paused { border: 1px dashed var(--muted); }
+.tracker-metric, .tracker-field, .tracker-field input, .tracker-field select { min-width: 0; }
+.tracker-field input, .tracker-field select { max-width: 100%; }
+.tracker-field > div, #wo-exercises-list > div { flex-wrap: wrap; }
+.tracker-table-scroll { max-width: 100%; overflow-x: auto; }
+.tracker-chart-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .8125rem; color: var(--muted); }
+.tracker-chart-legend span::before { content: ""; display: inline-block; width: 1.25rem; margin-right: .5rem; vertical-align: middle; border-top: 2px solid var(--tracker-series, var(--brand)); }
+.tracker-chart-legend .is-dashed::before { border-top-style: dashed; }
+.tracker-chart svg text { font-size: 12px; fill: var(--muted); }
+.tracker-chart .tracker-empty { display: grid; place-content: center; height: 100%; }
+@media (min-width: 641px) {
+  .tracker-readiness, .tracker-expandable summary, .tracker-expandable-content, .tracker-chart-card { padding: 1.25rem; }
+}
 /* Responsive */
 @media (max-width: 640px) {
   .tracker-tabs { gap: 0; }
-  .tracker-tab { padding: .6rem .5rem; font-size: .8rem; }
+  .tracker-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tracker-phase-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tracker-eyebrow, .tracker-metric .metric-label, .tracker-table th, .tracker-phase-item .item-label { font-size: .8125rem; }
+  .tracker-tab { padding: .6rem .5rem; font-size: .875rem; }
 }
 </style>
 <script src="assets/analytics.js" defer></script>
 <script src="assets/site.js" defer></script>
+<script type="module">
+  import { Decoder } from 'https://cdn.jsdelivr.net/npm/@garmin/fitsdk@21.223.0/src/index.js';
+  window.FitDecoder = Decoder;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.15.0/dist/jszip.min.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -151,25 +237,27 @@
 <main id="main">
 <div class="tracker-wrap">
   <div class="tracker-page-head">
-    <p class="tracker-eyebrow">Training · 5K Sub-20 Tracker</p>
+    <p class="tracker-eyebrow">Running tools</p>
     <h1 class="tracker-h1">5K Sub-20 Training Tracker</h1>
     <p class="tracker-lead">Record your baseline, follow a 24-week programme, log workouts, manage training load and assess readiness. Illustrative guidance only — not a guarantee of results.</p>
   </div>
 
-  <nav class="tracker-tabs" aria-label="Tracker sections">
-    <a class="tracker-tab active" href="#tab-dashboard">Dashboard</a>
-    <a class="tracker-tab" href="#tab-baseline">Baseline</a>
-    <a class="tracker-tab" href="#tab-training-plan">Training Plan</a>
-    <a class="tracker-tab" href="#tab-log-workout">Log Workout</a>
-    <a class="tracker-tab" href="#tab-load-management">Load Management</a>
-    <a class="tracker-tab" href="#tab-exercise-progression">Exercise Progression</a>
-    <a class="tracker-tab" href="#tab-benchmarks">Benchmarks</a>
-    <a class="tracker-tab" href="#tab-analytics">Analytics</a>
-    <a class="tracker-tab" href="#tab-settings">Settings</a>
+  <nav class="tracker-tabs" role="tablist" aria-label="Tracker sections">
+    <a class="tracker-tab active" role="tab" aria-selected="true" href="#tab-dashboard">Dashboard</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-baseline">Baseline</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-training-plan">Training Plan</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-log-workout">Log Workout</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-load-management">Load Management</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-calendar">Calendar</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-askip">A-skip</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-exercise-progression">Exercise Progression</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-benchmarks">Benchmarks</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-analytics">Analytics</a>
+    <a class="tracker-tab" role="tab" aria-selected="false" href="#tab-settings">Settings</a>
   </nav>
 
   <!-- Dashboard -->
-  <section id="tab-dashboard" class="tracker-panel active tracker-section" aria-labelledby="dash-head">
+  <section id="tab-dashboard" class="tracker-panel active tracker-section" role="tabpanel" aria-labelledby="dash-head" aria-hidden="false">
     <div class="tracker-section-head">
       <h2 id="dash-head">Dashboard</h2>
     </div>
@@ -178,10 +266,10 @@
       <div class="tracker-progress-label"><span>Training weeks completed</span><span id="dash-progress-pct">0%</span></div>
       <div class="tracker-progress-bar"><div class="tracker-progress-fill" id="dash-progress-fill"></div></div>
     </div>
-    <div class="tracker-readiness tracker-readiness-green" id="dash-readiness">
+    <div class="tracker-readiness green" id="dash-readiness">
       <div class="tracker-readiness-dot"></div>
       <div>
-        <div style="font-weight:600">Readiness: Green</div>
+        <div id="dash-readiness-label" style="font-weight:600">Readiness: Green</div>
         <div style="font-size:.85rem;color:var(--muted)">Continue planned training if comfortable.</div>
       </div>
     </div>
@@ -189,7 +277,7 @@
   </section>
 
   <!-- Baseline -->
-  <section id="tab-baseline" class="tracker-panel tracker-section" aria-labelledby="base-head">
+  <section id="tab-baseline" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="base-head" aria-hidden="true">
     <div class="tracker-section-head">
       <h2 id="base-head">Baseline Assessment</h2>
       <button class="tracker-btn primary" id="btn-new-assessment">New assessment</button>
@@ -200,8 +288,9 @@
       <input type="hidden" id="assessment-is-baseline">
 
       <div class="tracker-field">
-        <label for="base-date">Assessment date</label>
+        <label for="base-date">Assessment date <span class="tracker-required" aria-hidden="true">*</span></label>
         <input type="date" id="base-date" required>
+        <span class="tracker-hint">Today's date is pre-filled; change if needed.</span>
       </div>
       <div class="tracker-field">
         <label for="base-age">Age (years)</label>
@@ -217,11 +306,13 @@
       </div>
       <div class="tracker-field">
         <label for="base-5k">Current 5K timing (MM:SS)</label>
-        <input type="text" id="base-5k" placeholder="22:30">
+        <input type="text" id="base-5k" placeholder="22:30" aria-describedby="base-5k-hint" data-tracker-time>
+        <span id="base-5k-hint" class="tracker-hint">Format mm:ss</span>
       </div>
       <div class="tracker-field">
         <label for="base-1k">Current 1 km timing (MM:SS)</label>
-        <input type="text" id="base-1k" placeholder="4:30">
+        <input type="text" id="base-1k" placeholder="4:30" aria-describedby="base-1k-hint" data-tracker-time>
+        <span id="base-1k-hint" class="tracker-hint">Format mm:ss</span>
       </div>
       <div class="tracker-field">
         <label for="base-vo2">VO2 max (ml/kg/min)</label>
@@ -237,7 +328,8 @@
       </div>
       <div class="tracker-field">
         <label for="base-ltpace">Lactate threshold pace (MM:SS/km)</label>
-        <input type="text" id="base-ltpace" placeholder="4:15">
+        <input type="text" id="base-ltpace" placeholder="4:15" aria-describedby="base-ltpace-hint" data-tracker-time>
+        <span id="base-ltpace-hint" class="tracker-hint">Format mm:ss</span>
       </div>
       <div class="tracker-field">
         <label for="base-weekly">Current weekly running distance (km)</label>
@@ -245,7 +337,8 @@
       </div>
       <div class="tracker-field">
         <label for="base-easypace">Easy running pace (MM:SS/km)</label>
-        <input type="text" id="base-easypace" placeholder="5:30">
+        <input type="text" id="base-easypace" placeholder="5:30" aria-describedby="base-easypace-hint" data-tracker-time>
+        <span id="base-easypace-hint" class="tracker-hint">Format mm:ss</span>
       </div>
       <div class="tracker-field">
         <label for="base-askip">A-skip continuous (seconds)</label>
@@ -313,11 +406,13 @@
       </div>
       <div class="tracker-field">
         <label for="base-kneepain">Knee pain (0–10)</label>
-        <input type="number" id="base-kneepain" min="0" max="10" step="1">
+        <input type="number" id="base-kneepain" min="0" max="10" step="1" aria-describedby="base-kneepain-hint">
+        <span id="base-kneepain-hint" class="tracker-hint">0 = none, 10 = worst</span>
       </div>
       <div class="tracker-field">
         <label for="base-backpain">Back pain (0–10)</label>
-        <input type="number" id="base-backpain" min="0" max="10" step="1">
+        <input type="number" id="base-backpain" min="0" max="10" step="1" aria-describedby="base-backpain-hint">
+        <span id="base-backpain-hint" class="tracker-hint">0 = none, 10 = worst</span>
       </div>
       <div class="tracker-field full">
         <button type="button" class="tracker-btn primary" id="btn-save-assessment">Save assessment</button>
@@ -329,7 +424,7 @@
   </section>
 
   <!-- Remaining tabs placeholders -->
-  <section id="tab-training-plan" class="tracker-panel tracker-section" aria-labelledby="tp-head">
+  <section id="tab-training-plan" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="tp-head" aria-hidden="true">
     <div class="tracker-section-head">
       <h2 id="tp-head">Training Plan</h2>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
@@ -341,9 +436,8 @@
     <div id="programme-message" style="margin-bottom:1rem;color:var(--tracker-red);font-size:.9rem;"></div>
     <div id="training-plan-list"></div>
     <div id="prescriptions-list"></div>
-    <div id="calendar-list" style="margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem"></div>
   </section>
-  <section id="tab-log-workout" class="tracker-panel tracker-section" aria-labelledby="lw-head">
+  <section id="tab-log-workout" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="lw-head" aria-hidden="true">
     <div class="tracker-section-head">
       <h2 id="lw-head">Log Workout</h2>
       <button class="tracker-btn primary" id="btn-new-workout">New workout log</button>
@@ -352,8 +446,9 @@
     <form id="workout-form" style="display:none" class="tracker-form">
       <input type="hidden" id="workout-id">
       <div class="tracker-field">
-        <label for="wo-date">Date</label>
+        <label for="wo-date">Date <span class="tracker-required" aria-hidden="true">*</span></label>
         <input type="date" id="wo-date" required>
+        <span class="tracker-hint">Defaults to today; edit to log a past session.</span>
       </div>
       <div class="tracker-field">
         <label for="wo-category">Workout category</label>
@@ -365,6 +460,14 @@
           <option value="core">Core &amp; stability</option>
           <option value="mobility">Mobility &amp; rest</option>
         </select>
+      </div>
+      <!-- FIT file upload -->
+      <div class="tracker-field full">
+        <label for="fit-files">Upload Garmin .fit file(s)</label>
+        <input type="file" id="fit-files" accept=".fit" multiple>
+        <div id="fit-dropzone" style="border:2px dashed var(--line);border-radius:8px;padding:1rem;margin-top:.5rem;text-align:center;color:var(--muted);cursor:pointer">Drag .fit files here, or choose above</div>
+        <div id="fit-previews" style="margin-top:1rem"></div>
+        <div id="fit-message" style="margin-top:.5rem;font-size:.9rem;"></div>
       </div>
       <div class="tracker-field full" id="wo-exercises-group" style="display:none">
         <label>Exercises in this session</label>
@@ -381,7 +484,8 @@
       </div>
       <div class="tracker-field">
         <label for="wo-pace">Average pace (MM:SS/km)</label>
-        <input type="text" id="wo-pace" placeholder="4:00">
+        <input type="text" id="wo-pace" placeholder="4:00" aria-describedby="wo-pace-hint" data-tracker-time>
+        <span id="wo-pace-hint" class="tracker-hint">Format mm:ss</span>
       </div>
       <div class="tracker-field">
         <label for="wo-hr">Average heart rate (bpm)</label>
@@ -413,19 +517,23 @@
       </div>
       <div class="tracker-field">
         <label for="wo-kneepain-before">Knee pain before (0&ndash;10)</label>
-        <input type="number" id="wo-kneepain-before" min="0" max="10" step="1">
+        <input type="number" id="wo-kneepain-before" min="0" max="10" step="1" aria-describedby="wo-kneepain-before-hint">
+        <span id="wo-kneepain-before-hint" class="tracker-hint">0 = none, 10 = worst</span>
       </div>
       <div class="tracker-field">
         <label for="wo-kneepain-after">Knee pain after (0&ndash;10)</label>
-        <input type="number" id="wo-kneepain-after" min="0" max="10" step="1">
+        <input type="number" id="wo-kneepain-after" min="0" max="10" step="1" aria-describedby="wo-kneepain-after-hint">
+        <span id="wo-kneepain-after-hint" class="tracker-hint">0 = none, 10 = worst</span>
       </div>
       <div class="tracker-field">
         <label for="wo-backpain">Back pain (0&ndash;10)</label>
-        <input type="number" id="wo-backpain" min="0" max="10" step="1">
+        <input type="number" id="wo-backpain" min="0" max="10" step="1" aria-describedby="wo-backpain-hint">
+        <span id="wo-backpain-hint" class="tracker-hint">0 = none, 10 = worst</span>
       </div>
       <div class="tracker-field">
         <label for="wo-nextdaypain">Next-day pain / stiffness (0&ndash;10)</label>
-        <input type="number" id="wo-nextdaypain" min="0" max="10" step="1">
+        <input type="number" id="wo-nextdaypain" min="0" max="10" step="1" aria-describedby="wo-nextdaypain-hint">
+        <span id="wo-nextdaypain-hint" class="tracker-hint">0 = none, 10 = worst</span>
       </div>
       <div class="tracker-field">
         <label for="wo-fatigue">Fatigue level (0&ndash;10)</label>
@@ -446,12 +554,12 @@
     </form>
     <div id="workout-list" style="margin-top:1.5rem"></div>
   </section>
-  <section id="tab-load-management" class="tracker-panel tracker-section" aria-labelledby="lm-head">
+  <section id="tab-load-management" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="lm-head" aria-hidden="true">
     <div class="tracker-section-head"><h2 id="lm-head">Load Management</h2></div>
     <div id="load-metrics" style="margin-bottom:1.5rem"></div>
     <div id="load-table"></div>
   </section>
-  <section id="tab-exercise-progression" class="tracker-panel tracker-section" aria-labelledby="ep-head">
+  <section id="tab-exercise-progression" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="ep-head" aria-hidden="true">
     <div class="tracker-section-head">
       <h2 id="ep-head">Exercise Progression</h2>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
@@ -460,19 +568,22 @@
     </div>
     <div id="exercise-categories" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem"></div>
     <div id="exercise-list"></div>
-
-    <div id="askip-section" style="margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem">
-      <h3 style="margin-bottom:.75rem">A-skip endurance challenge (optional, 12 stages)</h3>
-      <p class="muted" style="max-width:60ch;margin-bottom:1rem">Experimental conditioning challenge — not a validated sub-20 qualification. Stages progress from 6 × 20 sec to 20 min continuous A-skips. Do not auto-advance; reduce, repeat or skip stages as needed.</p>
-      <div id="askip-list"></div>
-    </div>
   </section>
-  <section id="tab-benchmarks" class="tracker-panel tracker-section" aria-labelledby="bm-head">
+  <section id="tab-benchmarks" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="bm-head" aria-hidden="true">
     <div class="tracker-section-head"><h2 id="bm-head">Benchmarks</h2></div>
     <p class="muted" style="max-width:60ch">Indicative training benchmarks, not mandatory qualifications. Only mark sub-20 as achieved with an actual 5K under 20 minutes.</p>
     <div id="benchmarks-list"></div>
   </section>
-  <section id="tab-analytics" class="tracker-panel tracker-section" aria-labelledby="an-head">
+  <section id="tab-calendar" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="cal-head" aria-hidden="true">
+    <div class="tracker-section-head"><h2 id="cal-head">This week</h2></div>
+    <div id="calendar-list" style="margin-top:1.5rem"></div>
+  </section>
+  <section id="tab-askip" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="askip-head" aria-hidden="true">
+    <div class="tracker-section-head"><h2 id="askip-head">A-skip endurance challenge</h2></div>
+    <p class="muted" style="max-width:60ch;margin-bottom:1rem">Experimental conditioning challenge — not a validated sub-20 qualification. Stages progress from 6 × 20 sec to 20 min continuous A-skips. Do not auto-advance; reduce, repeat or skip stages as needed.</p>
+    <div id="askip-list"></div>
+  </section>
+  <section id="tab-analytics" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="an-head" aria-hidden="true">
     <div class="tracker-section-head"><h2 id="an-head">Analytics</h2></div>
     <div class="tracker-form" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); margin-bottom:1rem">
       <div class="tracker-field"><label>Exercise filter</label><select id="an-exercise-filter"><option value="">All</option></select></div>
@@ -480,16 +591,56 @@
       <div class="tracker-field"><label>From date</label><input type="date" id="an-date-from"></div>
       <div class="tracker-field"><label>To date</label><input type="date" id="an-date-to"></div>
     </div>
-    <div class="tracker-chart" id="chart-weekly-distance"></div>
-    <div class="tracker-chart" id="chart-training-load"></div>
-    <div class="tracker-chart" id="chart-5k-progression"></div>
-    <div class="tracker-chart" id="chart-pain-fatigue"></div>
-    <div class="tracker-chart" id="chart-baseline-current-target"></div>
-    <div class="tracker-chart" id="chart-askip-volume"></div>
-    <div class="tracker-chart" id="chart-strength-progression"></div>
-    <div class="tracker-chart" id="chart-adherence"></div>
+    <div class="tracker-chart-card">
+      <h3>Weekly distance</h3>
+      <p class="tracker-chart-caption">Running distance by week (km).</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--brand)">Distance</span></div>
+      <div class="tracker-chart" id="chart-weekly-distance"></div>
+    </div>
+    <div class="tracker-chart-card">
+      <h3>Training load</h3>
+      <p class="tracker-chart-caption">Session RPE × duration (arbitrary units).</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--tracker-accent)">Session load</span></div>
+      <div class="tracker-chart" id="chart-training-load"></div>
+    </div>
+    <div class="tracker-chart-card">
+      <h3>5K progression</h3>
+      <p class="tracker-chart-caption">Recorded 5K times in seconds. Lower is faster.</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--tracker-green)">5K time</span></div>
+      <div class="tracker-chart" id="chart-5k-progression"></div>
+    </div>
+    <div class="tracker-chart-card">
+      <h3>Pain &amp; fatigue</h3>
+      <p class="tracker-chart-caption">Knee pain and fatigue by workout (0–10).</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--brand)">Knee pain</span><span style="--tracker-series:var(--tracker-accent)" class="is-dashed">Fatigue</span></div>
+      <div class="tracker-chart" id="chart-pain-fatigue"></div>
+    </div>
+    <div class="tracker-chart-card">
+      <h3>Baseline vs target</h3>
+      <p class="tracker-chart-caption">5K PB progression vs sub-20 target.</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--brand)">5K time</span><span style="--tracker-series:var(--tracker-green)" class="is-dashed">20:00 reference</span></div>
+      <div class="tracker-chart" id="chart-baseline-current-target"></div>
+    </div>
+    <div class="tracker-chart-card">
+      <h3>A-skip volume</h3>
+      <p class="tracker-chart-caption">Estimated foot contacts per stage.</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--tracker-accent)">Foot contacts</span></div>
+      <div class="tracker-chart" id="chart-askip-volume"></div>
+    </div>
+    <div class="tracker-chart-card">
+      <h3>Strength progression</h3>
+      <p class="tracker-chart-caption">Weight progression (kg).</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--tracker-green)">Weight</span></div>
+      <div class="tracker-chart" id="chart-strength-progression"></div>
+    </div>
+    <div class="tracker-chart-card">
+      <h3>Adherence</h3>
+      <p class="tracker-chart-caption">Week completion percentage.</p>
+      <div class="tracker-chart-legend"><span style="--tracker-series:var(--brand)">Completion</span></div>
+      <div class="tracker-chart" id="chart-adherence"></div>
+    </div>
   </section>
-  <section id="tab-settings" class="tracker-panel tracker-section" aria-labelledby="st-head">
+  <section id="tab-settings" class="tracker-panel tracker-section" role="tabpanel" aria-labelledby="st-head" aria-hidden="true">
     <div class="tracker-section-head"><h2 id="st-head">Settings</h2></div>
     <div class="tracker-form">
       <div class="tracker-field">
@@ -507,6 +658,10 @@
       <button class="tracker-btn secondary" id="btn-export-csv">Export workout history as CSV</button>
       <button class="tracker-btn secondary" id="btn-import-json">Import data from JSON</button>
       <input type="file" id="st-import-file" style="display:none" accept=".json">
+    </div>
+    <div style="margin-top:1.5rem;border:1px solid var(--tracker-red);border-radius:var(--radius);padding:1rem">
+      <h3 style="margin-top:0">Danger zone</h3>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem">Resetting clears all tracker data from your browser. This cannot be undone.</p>
       <button class="tracker-btn danger small" id="btn-reset-data">Reset all data</button>
     </div>
     <div id="st-message" style="margin-top:1rem;font-size:.9rem;"></div>
@@ -528,28 +683,30 @@
   var STORAGE_KEY = '5k-sub20-tracker-v1';
   var DATA_VERSION = 1;
 
-  var defaultData = {
-    version: DATA_VERSION,
-    settings: { startDate: null, customStartDistanceKm: 20, theme: 'light', paused: false },
-    assessments: [],          // array of { id, date, ...fields, isBaseline: boolean }
-    programme: { weeks: [] }, // 24 weeks
-    workouts: [],             // { id, date, category, exercises: [], notes, ... }
-    exerciseLogs: [],         // historical progression per exercise
-    readiness: [],            // { id, date, scores, status }
-    benchmarks: [],           // { id, name, target, actual, dateAchieved, status }
-    phaseStatus: {},          // { "1": "not-started", ... }
-    currentWeek: 1
-  };
+  function defaultData() {
+    return {
+      version: DATA_VERSION,
+      settings: { startDate: null, customStartDistanceKm: 20, theme: 'light', paused: false },
+      assessments: [],
+      programme: { weeks: [] },
+      workouts: [],
+      exerciseLogs: [],
+      readiness: [],
+      benchmarks: [],
+      phaseStatus: {},
+      currentWeek: 1
+    };
+  }
 
   function loadData() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultData;
+      if (!raw) return defaultData();
       var parsed = JSON.parse(raw);
-      if (!parsed || parsed.version !== DATA_VERSION) return defaultData;
+      if (!parsed || parsed.version !== DATA_VERSION) return defaultData();
       return parsed;
     } catch (e) {
-      return defaultData;
+      return defaultData();
     }
   }
 
@@ -563,19 +720,49 @@
 
   var AppData = loadData();
 
+  function parseIntOrNull(v) {
+    var n = parseInt(v, 10);
+    return isNaN(n) ? null : n;
+  }
+  function parseFloatOrNull(v) {
+    var n = parseFloat(v);
+    return isNaN(n) ? null : n;
+  }
+  function todayLocal() {
+    var d = new Date();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
   // ---------- Tab navigation ----------
   var tabs = document.querySelectorAll('.tracker-tab');
   var panels = document.querySelectorAll('.tracker-panel');
   function switchTab(tabId) {
     var tab = document.querySelector('.tracker-tab[href="#' + tabId + '"]');
     if (!tab) return;
-    tabs.forEach(function (t) { t.classList.remove('active'); });
-    panels.forEach(function (p) { p.classList.remove('active'); });
+    tabs.forEach(function (t) {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+      t.setAttribute('tabindex', '-1');
+    });
+    panels.forEach(function (p) {
+      p.classList.remove('active');
+      p.setAttribute('aria-hidden', 'true');
+    });
     tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+    tab.setAttribute('tabindex', '0');
     var target = document.getElementById(tabId);
-    if (target) target.classList.add('active');
-    var renderFn = window['render' + tabId.charAt(0).toUpperCase() + tabId.slice(1)];
+    if (target) {
+      target.classList.add('active');
+      target.setAttribute('aria-hidden', 'false');
+      // Scroll active tab into view within the tablist
+      setTimeout(function () { tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }, 0);
+    }
+    var renderFn = window['render' + tabId.split('-').map(function (word) { return word.charAt(0).toUpperCase() + word.slice(1); }).join('')];
     if (typeof renderFn === 'function') renderFn();
+    // Keep the hash in sync with the active tab
+    if (location.hash !== '#' + tabId) location.hash = '#' + tabId;
   }
   tabs.forEach(function (tab) {
     tab.addEventListener('click', function (e) {
@@ -583,6 +770,93 @@
       switchTab(tab.getAttribute('href').slice(1));
     });
   });
+
+  // Initial tabindex: only the selected tab is in the tab sequence
+  tabs.forEach(function (t) {
+    if (!t.getAttribute('tabindex')) t.setAttribute('tabindex', t.classList.contains('active') ? '0' : '-1');
+  });
+
+  // Arrow-key navigation within the tablist
+  var tablist = document.querySelector('.tracker-tabs');
+  tablist.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    var index = Array.prototype.indexOf.call(tabs, e.target);
+    var next = e.key === 'ArrowRight' ? (index + 1) % tabs.length : (index - 1 + tabs.length) % tabs.length;
+    tabs[next].focus();
+    switchTab(tabs[next].getAttribute('href').slice(1));
+  });
+
+  // Hash routing: open a tab from the URL hash on load or hashchange
+  function switchTabFromHash() {
+    var hash = location.hash;
+    if (!hash) return;
+    var tabId = hash.slice(1);
+    var tab = document.querySelector('.tracker-tab[href="#' + tabId + '"]');
+    if (tab) switchTab(tabId);
+  }
+  switchTabFromHash();
+  window.addEventListener('hashchange', switchTabFromHash);
+
+  // Dashboard: start baseline assessment from gap CTA
+  document.body.addEventListener('click', function (e) {
+    if (e.target.id === 'dash-start-baseline' || e.target.closest('#dash-start-baseline')) {
+      e.preventDefault();
+      switchTab('tab-baseline');
+      showBaseForm(true);
+      baseIdInput.value = '';
+      baseIsBaselineInput.value = AppData.assessments.length ? '0' : '1';
+      document.getElementById('base-date').value = todayLocal();
+      var dateField = document.getElementById('base-date');
+      if (dateField) dateField.focus();
+    }
+  });
+
+  var tracker = document.querySelector('.tracker-wrap');
+  tracker.addEventListener('click', function (event) {
+    var action = event.target.closest('[data-tracker-action]');
+    if (!action) return;
+    var button = document.getElementById(action.dataset.trackerAction);
+    if (button) {
+      var panel = button.closest('.tracker-panel');
+      if (!panel.classList.contains('active')) switchTab(panel.id);
+      button.click();
+    }
+    var focus = document.getElementById(action.dataset.trackerFocus);
+    if (focus) focus.focus();
+  });
+
+  new MutationObserver(function () {
+    tracker.querySelectorAll('.tracker-table').forEach(function (table) {
+      if (table.parentElement.classList.contains('tracker-table-scroll')) return;
+      var wrapper = document.createElement('div');
+      wrapper.className = 'tracker-table-scroll';
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute('role', 'region');
+      wrapper.setAttribute('aria-label', 'Scrollable table');
+      table.before(wrapper);
+      wrapper.appendChild(table);
+    });
+  }).observe(tracker, { childList: true, subtree: true });
+
+  function emptyState(message, buttonId, label, focusId) {
+    return '<div class="tracker-empty"><p>' + message + '</p>' +
+      '<button type="button" class="tracker-btn secondary" data-tracker-action="' + buttonId + '"' +
+      (focusId ? ' data-tracker-focus="' + focusId + '"' : '') + '>' + label + '</button></div>';
+  }
+
+  var statusLabels = { 'not-started': 'Not Started', 'in-progress': 'In Progress',
+    completed: 'Completed', repeated: 'Repeated', paused: 'Paused' };
+
+  function getPhaseStatus(weeks) {
+    if (weeks.length && weeks.every(function (week) { return week.status === 'completed'; })) return 'completed';
+    var active = weeks.find(function (week) { return week.week === AppData.currentWeek; });
+    if (active && /^(repeated|paused)$/.test(active.status)) return active.status;
+    if (weeks.some(function (week) { return /^(in-progress|completed)$/.test(week.status); })) return 'in-progress';
+    if (weeks.some(function (week) { return week.status === 'repeated'; })) return 'repeated';
+    if (weeks.some(function (week) { return week.status === 'paused'; })) return 'paused';
+    return 'not-started';
+  }
 
   // ---------- Dashboard render ----------
   function renderDashboard() {
@@ -596,19 +870,81 @@
     var baseline = AppData.assessments.find(function (a) { return a.isBaseline; });
     var latest = AppData.assessments.slice(-1)[0];
 
+    // Weekly distance: running workouts in the current ISO week
+    var currentWeekKey = weekKey(todayLocal());
+    var weeklyDist = 0;
+    (AppData.workouts || []).forEach(function (wo) {
+      if (wo.category === 'running' && weekKey(wo.date) === currentWeekKey) weeklyDist += wo.distance || 0;
+    });
+
+    // Readiness from the last 7 days of workouts
+    var todayMs = new Date(todayLocal() + 'T00:00:00').getTime();
+    var sevenDaysAgo = todayMs - 7 * 86400000;
+    var recent = (AppData.workouts || []).filter(function (wo) {
+      var d = new Date(wo.date + 'T00:00:00').getTime();
+      return d >= sevenDaysAgo && d <= todayMs;
+    });
+    var readinessStatus = 'green';
+    var readinessText = 'Continue planned training if comfortable.';
+    recent.forEach(function (wo) {
+      var p = wo.kneePainAfter != null ? wo.kneePainAfter : 0;
+      var f = wo.fatigue != null ? wo.fatigue : 0;
+      if (p >= 7 || f >= 8) readinessStatus = 'red';
+      else if ((p >= 5 || f >= 6) && readinessStatus !== 'red') readinessStatus = 'amber';
+    });
+    if (recent.length === 0) { readinessText = 'No recent workouts — log your first session to get a readiness read.'; }
+    var readinessLabel = { green: 'Green', amber: 'Amber', red: 'Red' }[readinessStatus];
+
+    var current5k = (latest && latest.current5kSec) || (baseline && baseline.current5kSec);
+    var gap = current5k ? (current5k < 1200 ? 'Achieved' : '+' + fmtMmSs(current5k - 1199)) : '--';
+    var gapCta = '';
+    if (!current5k) {
+      gapCta = '<div class="tracker-metric"><div class="metric-label">Gap to sub-20</div>' +
+        '<div class="metric-value">--</div><div class="metric-sub">Complete a baseline assessment to get your estimate</div></div>' +
+        '<p style="margin:1rem 0"><button class="tracker-btn primary" id="dash-start-baseline">Start baseline assessment &rarr;</button></p>';
+    }
+    var currentPhase = Math.ceil((AppData.currentWeek || 1) / 4);
+    var phaseHtml = '<div class="tracker-phase-bar">';
+    for (var i = 1; i <= 6; i++) {
+      var phase = i;
+      var phaseWeeks = weeks.filter(function (week) { return Math.ceil(week.week / 4) === phase; });
+      var state = getPhaseStatus(phaseWeeks);
+      if (state === 'not-started' && phaseWeeks.length && i === currentPhase) state = 'in-progress';
+      var label = state === 'in-progress' && i === currentPhase ? 'Current' : statusLabels[state];
+      phaseHtml += '<div><span class="tracker-phase-segment ' + (state === 'in-progress' ? 'current' : state) +
+        '"></span><strong>' + escapeHtml(phaseName(i)) + '</strong>' + label + '</div>';
+    }
+    phaseHtml += '</div>';
+
     var html = '';
-    html += trackerMetric('Goal', 'Sub-20 5K');
-    html += trackerMetric('Target pace', '4:00/km');
-    html += trackerMetric('Target speed', '15 km/h');
-    html += trackerMetric('Current 5K PB', baseline ? fmtMmSs(baseline.current5kSec || 0) : '--:--');
-    html += trackerMetric('Time to sub-20', '--');
+    if (!gapCta) {
+      html += '<div class="tracker-metric is-primary"><div class="metric-label">Gap to sub-20</div><div class="metric-value">' + escapeHtml(gap) + '</div><div class="metric-sub">to run 19:59 or faster</div></div>';
+    }
+    html += '<div class="tracker-targets">';
+    html += '<span class="chip">&lt; 20:00 5K</span>';
+    html += '<span class="chip">4:00/km</span>';
+    html += '<span class="chip">15 km/h</span>';
+    html += '</div>';
+    html += gapCta;
+    html += trackerMetric('Latest 5K time', current5k ? fmtMmSs(current5k) : '--:--');
     html += trackerMetric('Training week', AppData.currentWeek + ' / 24');
-    html += trackerMetric('Training phase', phaseName(Math.ceil((AppData.currentWeek || 1) / 4)) || '--');
-    html += trackerMetric('Weekly distance', '0 km');
+    html += trackerMetric('Training phase', phaseName(currentPhase) || '--');
+    html += trackerMetric('Weekly distance', weeklyDist.toFixed(1) + ' km');
     html += trackerMetric('Adherence', pct + '%');
-    html += trackerMetric('Readiness', 'Green');
+    html += trackerMetric('Readiness', readinessLabel);
 
     metrics.innerHTML = html;
+    metrics.insertAdjacentHTML('beforeend', phaseHtml);
+
+    // Readiness dot colour
+    var readinessEl = document.getElementById('dash-readiness');
+    if (readinessEl) {
+      readinessEl.className = 'tracker-readiness ' + readinessStatus;
+      var labelDiv = document.getElementById('dash-readiness-label');
+      if (labelDiv) labelDiv.textContent = 'Readiness: ' + readinessLabel;
+      var textDiv = readinessEl.querySelector('div:nth-child(2) > div:last-child');
+      if (textDiv) textDiv.textContent = readinessText;
+    }
 
     var fill = document.getElementById('dash-progress-fill');
     var pctEl = document.getElementById('dash-progress-pct');
@@ -627,7 +963,7 @@
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
   }); }
 
-  function fmtMmSs(totalSeconds) {
+  function fmtMmSsLegacy(totalSeconds) {
     totalSeconds = Math.round(totalSeconds || 0);
     var m = Math.floor(totalSeconds / 60), s = totalSeconds % 60;
     return m + ':' + String(s).padStart(2, '0');
@@ -650,9 +986,48 @@
   var baseIdInput = document.getElementById('assessment-id');
   var baseIsBaselineInput = document.getElementById('assessment-is-baseline');
 
+  function clearFieldError(field) {
+    var error = document.getElementById(field.id + '-error');
+    if (!error) return;
+    error.hidden = true;
+    field.removeAttribute('aria-invalid');
+    var ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(function (id) { return id !== error.id; });
+    if (ids.length && ids[0]) field.setAttribute('aria-describedby', ids.join(' '));
+    else field.removeAttribute('aria-describedby');
+    field.closest('.tracker-field').classList.remove('has-error');
+  }
+
+  function validateFields(form) {
+    var firstInvalid;
+    form.querySelectorAll('.tracker-field input[id]').forEach(function (field) {
+      clearFieldError(field);
+      var message = field.validationMessage;
+      if (field.hasAttribute('data-tracker-time') && field.value.trim() && !parseMmSs(field.value)) {
+        message = 'Enter a time in mm:ss with seconds from 00 to 59.';
+      }
+      if (!message) return;
+      var wrapper = field.closest('.tracker-field');
+      var error = document.getElementById(field.id + '-error');
+      if (!error) {
+        error = document.createElement('span');
+        error.className = 'tracker-error';
+        error.id = field.id + '-error';
+        wrapper.appendChild(error);
+      }
+      error.textContent = message;
+      error.hidden = false;
+      wrapper.classList.add('has-error');
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), error.id].filter(Boolean).join(' '));
+      if (!firstInvalid) firstInvalid = field;
+    });
+    if (firstInvalid) firstInvalid.focus();
+    return !firstInvalid;
+  }
+
   function parseMmSs(s) {
-    if (!s) return null;
-    var m = String(s).split(':');
+    if (!/^\d+:[0-5]\d$/.test(String(s).trim())) return null;
+    var m = String(s).trim().split(':');
     if (m.length !== 2) return null;
     var minutes = parseInt(m[0], 10), seconds = parseInt(m[1], 10);
     if (isNaN(minutes) || isNaN(seconds) || seconds < 0 || seconds >= 60) return null;
@@ -666,7 +1041,10 @@
     return m + ':' + String(s).padStart(2, '0');
   }
 
+  baseForm.addEventListener('input', function (event) { clearFieldError(event.target); });
   function showBaseForm(show) {
+    document.getElementById('btn-new-assessment').hidden = show;
+    if (!show) baseForm.querySelectorAll('[aria-invalid]').forEach(clearFieldError);
     baseForm.style.display = show ? 'grid' : 'none';
     baseMessage.textContent = '';
     if (!show) {
@@ -680,7 +1058,7 @@
     showBaseForm(true);
     baseIdInput.value = '';
     baseIsBaselineInput.value = AppData.assessments.length ? '0' : '1';
-    document.getElementById('base-date').valueAsDate = new Date();
+    document.getElementById('base-date').value = todayLocal();
   });
 
   btnCancel.addEventListener('click', function () { showBaseForm(false); });
@@ -712,21 +1090,21 @@
       ltpaceSec: parseMmSs(getBaseField('base-ltpace').value),
       weeklyKm: parseFloat(getBaseField('base-weekly').value) || null,
       easyPaceSec: parseMmSs(getBaseField('base-easypace').value),
-      aSkipSec: parseInt(getBaseField('base-askip').value, 10) || null,
-      bSkipSec: parseInt(getBaseField('base-bskip').value, 10) || null,
-      highKneesSec: parseInt(getBaseField('base-highknees').value, 10) || null,
-      jumpRopeSec: parseInt(getBaseField('base-jumprope').value, 10) || null,
-      bwSquats: parseInt(getBaseField('base-squats').value, 10) || null,
+      aSkipSec: parseIntOrNull(getBaseField('base-askip').value),
+      bSkipSec: parseIntOrNull(getBaseField('base-bskip').value),
+      highKneesSec: parseIntOrNull(getBaseField('base-highknees').value),
+      jumpRopeSec: parseIntOrNull(getBaseField('base-jumprope').value),
+      bwSquats: parseIntOrNull(getBaseField('base-squats').value),
       bbSquat: { w: bbsqW, s: bbsqS, r: bbsqR },
       rdl: { w: rdlW, s: rdlS, r: rdlR },
       legPress: { w: lpW, s: lpS, r: lpR },
-      calfRaises: parseInt(getBaseField('base-calf').value, 10) || null,
-      gluteBridge: parseInt(getBaseField('base-bridge').value, 10) || null,
-      forearmPlank: parseInt(getBaseField('base-plank').value, 10) || null,
-      sidePlank: parseInt(getBaseField('base-sideplank').value, 10) || null,
-      singleLegBalance: parseInt(getBaseField('base-balance').value, 10) || null,
-      kneePain: parseInt(getBaseField('base-kneepain').value, 10) || null,
-      backPain: parseInt(getBaseField('base-backpain').value, 10) || null,
+      calfRaises: parseIntOrNull(getBaseField('base-calf').value),
+      gluteBridge: parseIntOrNull(getBaseField('base-bridge').value),
+      forearmPlank: parseIntOrNull(getBaseField('base-plank').value),
+      sidePlank: parseIntOrNull(getBaseField('base-sideplank').value),
+      singleLegBalance: parseIntOrNull(getBaseField('base-balance').value),
+      kneePain: parseIntOrNull(getBaseField('base-kneepain').value),
+      backPain: parseIntOrNull(getBaseField('base-backpain').value),
       isBaseline: baseIsBaselineInput.value === '1'
     };
   }
@@ -770,6 +1148,7 @@
   }
 
   btnSave.addEventListener('click', function () {
+    if (!validateFields(baseForm)) return;
     var a = readAssessmentFromForm();
     if (!a.date) { baseMessage.textContent = 'Assessment date is required.'; return; }
     if (a.kneePain != null && a.kneePain >= 7) {
@@ -795,7 +1174,7 @@
     if (!baseList) return;
     var sorted = AppData.assessments.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
     if (!sorted.length) {
-      baseList.innerHTML = '<p class="muted">No assessments saved yet.</p>';
+      baseList.innerHTML = emptyState('No assessments saved yet.', 'btn-new-assessment', 'New assessment', 'base-date');
       return;
     }
     var html = '<table class="tracker-table"><thead><tr>' +
@@ -921,12 +1300,21 @@
     var rdlW = (baseline.rdl && baseline.rdl.w) || 0;
     var lpW = (baseline.legPress && baseline.legPress.w) || 0;
 
+    var prevDist = startKm;
     for (var w = 1; w <= 24; w++) {
       var phase = Math.ceil(w / 4);
       var deload = (w % 4 === 0);
-      // Weekly distance: start at baseline, +7% per week, deload week drops 25%
-      var distKm = deload ? Math.round((startKm * 0.75) * 10) / 10 :
-        Number((startKm * Math.pow(1.07, w - 1)).toFixed(1));
+      // Weekly distance: +7% per build week, deload week drops 25% vs previous week,
+      // capped so volume stays safe (matches the fixed plan's ~40 km ceiling).
+      var distKm;
+      if (deload) {
+        distKm = Math.round((prevDist * 0.75) * 10) / 10;
+      } else {
+        distKm = Number((prevDist * 1.07).toFixed(1));
+      }
+      var capKm = 45;
+      if (distKm > capKm) distKm = capKm;
+      prevDist = distKm;
       var exercises = [];
 
       // Running intervals by phase
@@ -1030,7 +1418,6 @@
       html += '</tbody></table></div>';
     });
     container.innerHTML = html;
-    renderPrescriptions();
   }
 
   function setWeekStatus(weekNum, status) {
@@ -1075,7 +1462,7 @@
     if (!container) return;
     var weeks = AppData.programme.weeks || [];
     if (!weeks.length) {
-      container.innerHTML = '<p class="muted">No programme yet. Click "Initialize 24-week plan" to create it.</p>';
+      container.innerHTML = emptyState('No programme yet.', 'btn-init-programme', 'Initialize 24-week plan');
       return;
     }
     var html = '';
@@ -1083,13 +1470,11 @@
       var phaseWeeks = weeks.filter(function (w) { return phase.weeks.includes(w.week); });
       var completedInPhase = phaseWeeks.filter(function (w) { return w.status === 'completed'; }).length;
       var phasePct = Math.round((completedInPhase / phaseWeeks.length) * 100);
-      var allCompleted = phaseWeeks.every(function (w) { return w.status === 'completed'; });
-      var phaseStatus = allCompleted ? 'completed' :
-        phaseWeeks.some(function (w) { return w.status === 'in-progress' || w.status === 'repeated'; }) ? 'in-progress' : 'not-started';
+      var phaseStatus = getPhaseStatus(phaseWeeks);
       html += '<div class="tracker-phase">';
       html += '<div class="tracker-phase-head">';
       html += '<span class="tracker-phase-title">Phase ' + phase.num + ' &mdash; ' + escapeHtml(phase.name) + '</span>';
-      html += '<span class="tracker-phase-status ' + phaseStatus + '">' + phaseStatus + ' &middot; ' + phasePct + '%</span>';
+      html += '<span class="tracker-status ' + phaseStatus + '">' + statusLabels[phaseStatus] + ' &middot; ' + phasePct + '%</span>';
       html += '</div>';
       html += '<div class="tracker-phase-body">';
       html += '<div class="tracker-phase-item"><div class="item-label">Weeks</div><div class="item-value">' + phase.weeks.join('&ndash;') + '</div></div>';
@@ -1103,10 +1488,10 @@
           '<td><strong>Week ' + w.week + '</strong></td>' +
           '<td>' + (typeof w.distance === 'number' ? w.distance + ' km' : w.distance) + '</td>' +
           '<td>' + escapeHtml(w.workout) + '</td>' +
-          '<td><span class="tracker-status ' + w.status + '">' + w.status + '</span></td>' +
+          '<td><span class="tracker-status ' + w.status + '">' + escapeHtml(statusLabels[w.status] || w.status) + '</span></td>' +
           '<td>';
         if (w.status === 'not-started') {
-          html += '<button class="tracker-btn small primary" onclick="setWeekStatus(' + w.week + ',\'in-progress\')">Start</button>';
+          html += '<button class="tracker-btn small secondary" onclick="setWeekStatus(' + w.week + ',\'in-progress\')">Start</button>';
         } else if (w.status === 'in-progress') {
           html += '<button class="tracker-btn small secondary" onclick="setWeekStatus(' + w.week + ',\'completed\')">Complete</button> ';
           html += '<button class="tracker-btn small secondary" onclick="setWeekStatus(' + w.week + ',\'repeated\')">Repeat</button>';
@@ -1134,7 +1519,10 @@
   var woExercisesList = document.getElementById('wo-exercises-list');
   var btnAddExRow = document.getElementById('btn-add-exercise-row');
 
+  woForm.addEventListener('input', function (event) { clearFieldError(event.target); });
   function showWoForm(show) {
+    document.getElementById('btn-new-workout').hidden = show;
+    if (!show) woForm.querySelectorAll('[aria-invalid]').forEach(clearFieldError);
     woForm.style.display = show ? 'grid' : 'none';
     woMessage.textContent = '';
     if (!show) {
@@ -1148,7 +1536,7 @@
   btnNewWo.addEventListener('click', function () {
     showWoForm(true);
     woIdInput.value = '';
-    document.getElementById('wo-date').valueAsDate = new Date();
+    document.getElementById('wo-date').value = todayLocal();
     woExercisesGroup.style.display = woCategory.value === 'running' ? 'none' : 'grid';
   });
 
@@ -1194,19 +1582,19 @@
       distance: parseFloat(document.getElementById('wo-distance').value) || 0,
       duration: parseFloat(document.getElementById('wo-duration').value) || 0,
       paceSec: parseMmSs(document.getElementById('wo-pace').value),
-      hr: parseInt(document.getElementById('wo-hr').value, 10) || null,
-      hrMax: parseInt(document.getElementById('wo-hrmax').value, 10) || null,
+      hr: parseIntOrNull(document.getElementById('wo-hr').value),
+      hrMax: parseIntOrNull(document.getElementById('wo-hrmax').value),
       sets: parseInt(document.getElementById('wo-sets').value, 10) || 0,
       reps: parseInt(document.getElementById('wo-reps').value, 10) || 0,
       weight: parseFloat(document.getElementById('wo-weight').value) || 0,
       recovery: parseInt(document.getElementById('wo-recovery').value, 10) || 0,
-      rpe: parseInt(document.getElementById('wo-rpe').value, 10) || null,
-      kneePainBefore: parseInt(document.getElementById('wo-kneepain-before').value, 10) || null,
-      kneePainAfter: parseInt(document.getElementById('wo-kneepain-after').value, 10) || null,
-      backPain: parseInt(document.getElementById('wo-backpain').value, 10) || null,
-      nextDayPain: parseInt(document.getElementById('wo-nextdaypain').value, 10) || null,
-      fatigue: parseInt(document.getElementById('wo-fatigue').value, 10) || null,
-      sleep: parseFloat(document.getElementById('wo-sleep').value) || null,
+      rpe: parseIntOrNull(document.getElementById('wo-rpe').value),
+      kneePainBefore: parseIntOrNull(document.getElementById('wo-kneepain-before').value),
+      kneePainAfter: parseIntOrNull(document.getElementById('wo-kneepain-after').value),
+      backPain: parseIntOrNull(document.getElementById('wo-backpain').value),
+      nextDayPain: parseIntOrNull(document.getElementById('wo-nextdaypain').value),
+      fatigue: parseIntOrNull(document.getElementById('wo-fatigue').value),
+      sleep: parseFloatOrNull(document.getElementById('wo-sleep').value),
       notes: document.getElementById('wo-notes').value.trim(),
       exercises: exercises
     };
@@ -1252,8 +1640,15 @@
   }
 
   btnSaveWo.addEventListener('click', function () {
+    if (!validateFields(woForm)) return;
     var w = readWorkoutFromForm();
     if (!w.date) { woMessage.textContent = 'Date is required.'; return; }
+    if (pendingFit) {
+      w.laps = pendingFit.splits || [];
+      w.fitSource = pendingFit.fileName;
+      if (pendingFit.overwriteId) w.id = pendingFit.overwriteId;
+      pendingFit = null;
+    }
     var idx = AppData.workouts.findIndex(function (x) { return x.id === w.id; });
     if (idx >= 0) AppData.workouts[idx] = w;
     else AppData.workouts.push(w);
@@ -1332,8 +1727,8 @@
   function renderWorkoutList() {
     if (!woList) return;
     var sorted = AppData.workouts.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
-    if (!sorted.length) { woList.innerHTML = '<p class="muted">No workouts logged yet.</p>'; return; }
-    var html = '<table class="tracker-table"><thead><tr><th>Date</th><th>Category</th><th>Distance</th><th>Duration</th><th>Pace</th><th>RPE</th><th></th></tr></thead><tbody>';
+    if (!sorted.length) { woList.innerHTML = emptyState('No workouts logged yet.', 'btn-new-workout', 'Log workout', 'wo-date'); return; }
+    var html = '<table class="tracker-table"><thead><tr><th>Date</th><th>Category</th><th>Distance</th><th>Duration</th><th>Pace</th><th>RPE</th><th>Splits</th><th></th></tr></thead><tbody>';
     sorted.forEach(function (w) {
       html += '<tr>' +
         '<td>' + escapeHtml(w.date) + '</td>' +
@@ -1342,12 +1737,41 @@
         '<td>' + (w.duration ? w.duration + ' min' : '–') + '</td>' +
         '<td>' + (w.paceSec ? fmtMmSs(w.paceSec) : '–') + '</td>' +
         '<td>' + (w.rpe != null ? w.rpe : '–') + '</td>' +
-        '<td><button class="tracker-btn small secondary" onclick="editWorkout(\'' + String(w.id).replace(/'/g, "\\'") + '\')">Edit</button></td>' +
+        '<td style="font-size:.8rem;color:var(--muted)">' + ((w.laps && w.laps.length) ? w.laps.length + ' lap' + (w.laps.length === 1 ? '' : 's') : '–') + '</td>' +
+        '<td><button class="tracker-btn small secondary" onclick="editWorkout(\'' + String(w.id).replace(/'/g, "\\'") + '\')">Edit</button>' +
+        (w.laps && w.laps.length ? ' <button class="tracker-btn small secondary" onclick="showWorkoutSplits(\'' + String(w.id).replace(/'/g, "\\'") + '\')">Splits</button>' : '') +
+        '</td>' +
         '</tr>';
     });
     html += '</tbody></table>';
     woList.innerHTML = html;
   }
+
+  window.showWorkoutSplits = function (id) {
+    var w = AppData.workouts.find(function (x) { return x.id === id; });
+    if (!w || !w.laps || !w.laps.length) { alert('No splits stored for this workout.'); return; }
+    var html = '<h3 style="margin-bottom:.5rem">Lap splits &mdash; ' + escapeHtml(w.date) + '</h3>';
+    html += '<table class="tracker-table"><thead><tr><th>Lap</th><th>Distance (km)</th><th>Duration</th><th>Pace/km</th></tr></thead><tbody>';
+    w.laps.forEach(function (lap, i) {
+      var paceTxt = lap.paceSecPerKm ? fmtMmSs(lap.paceSecPerKm) : '–';
+      html += '<tr>' +
+        '<td>Lap ' + (i + 1) + '</td>' +
+        '<td>' + lap.distanceKm.toFixed(2) + '</td>' +
+        '<td>' + (lap.durationSec / 60).toFixed(1) + ' min</td>' +
+        '<td>' + paceTxt + '</td>' +
+        '</tr>';
+    });
+    html += '</tbody></table>';
+    var box = document.getElementById('fit-splits-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'fit-splits-box';
+      box.style.cssText = 'margin-top:1rem;border:1px solid var(--line);border-radius:var(--radius);padding:1rem;background:var(--surface)';
+      var woSection = document.getElementById('tab-log-workout');
+      if (woSection) woSection.appendChild(box);
+    }
+    box.innerHTML = html;
+  };
 
   window.editWorkout = function (id) {
     var w = AppData.workouts.find(function (x) { return x.id === id; });
@@ -1357,6 +1781,190 @@
   };
 
   renderWorkoutList();
+
+  // ---------- FIT file upload (Garmin) ----------
+  var fitInput = document.getElementById('fit-files');
+  var fitDropzone = document.getElementById('fit-dropzone');
+  var fitPreviews = document.getElementById('fit-previews');
+  var fitMessage = document.getElementById('fit-message');
+  var pendingFit = null;
+  var fitParsedByName = {};
+
+  function fitDateToLocal(d) {
+    if (!d) return todayLocal();
+    var date = (d instanceof Date) ? d : new Date(d);
+    if (isNaN(date.getTime())) return todayLocal();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+
+  function parseFitBuffer(arrayBuffer, fileName) {
+    if (!window.FitDecoder) { return { error: 'FIT decoder not loaded.' }; }
+    try {
+      var decoder = new window.FitDecoder();
+      var result = decoder.readArrayBuffer(arrayBuffer);
+      var sessions = result.messages && result.messages.sessionMesgs ? result.messages.sessionMesgs : [];
+      var laps = result.messages && result.messages.lapMesgs ? result.messages.lapMesgs : [];
+      var session = sessions[0] || {};
+      var sport = session.sport;
+      var runningSports = [1, 9, 10, 11];
+      var category = runningSports.indexOf(sport) >= 0 ? 'running' : 'mobility';
+      var startMs = session.timestamp ? (session.timestamp instanceof Date ? session.timestamp.getTime() : new Date(session.timestamp).getTime()) : Date.now();
+      if (isNaN(startMs)) startMs = Date.now();
+      var distanceM = session.total_distance || 0;
+      var durationSec = session.total_timer_time || 0;
+      var distanceKm = distanceM / 1000;
+      var durationMin = durationSec / 60;
+      var paceSecPerKm = null;
+      if (session.avg_speed && session.avg_speed > 0 && distanceKm > 0) {
+        paceSecPerKm = durationSec / distanceKm;
+      }
+      var splits = (laps || []).map(function (lap) {
+        var dM = lap.total_distance || 0;
+        var dS = lap.total_timer_time || 0;
+        return {
+          distanceKm: dM / 1000,
+          durationSec: dS,
+          paceSecPerKm: (dM > 0 && dS > 0) ? dS / (dM / 1000) : null,
+          timestamp: lap.timestamp
+        };
+      });
+      return {
+        fileName: fileName,
+        startDate: fitDateToLocal(new Date(startMs)),
+        startMs: startMs,
+        category: category,
+        distanceKm: distanceKm,
+        durationMin: durationMin,
+        paceSecPerKm: paceSecPerKm,
+        avgHr: session.avg_heart_rate || null,
+        maxHr: session.max_heart_rate || null,
+        splits: splits
+      };
+    } catch (e) {
+      return { error: 'Failed to parse ' + escapeHtml(fileName) + ': ' + escapeHtml(String(e.message || e)) };
+    }
+  }
+
+  function findDuplicate(startMs) {
+    return (AppData.workouts || []).find(function (w) {
+      var wd = new Date(w.date + 'T00:00:00').getTime();
+      return wd === startMs && (w.distance || 0) > 0;
+    });
+  }
+
+  function renderFitPreview(parsed) {
+    if (parsed.error) { fitMessage.textContent = parsed.error; return; }
+    var dup = findDuplicate(parsed.startMs);
+    var paceTxt = parsed.paceSecPerKm ? fmtMmSs(parsed.paceSecPerKm) : '–';
+    var html = '<div class="fit-preview" style="border:1px solid var(--line);border-radius:var(--radius);padding:1rem;margin-bottom:.75rem;background:var(--surface)">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem">';
+    html += '<strong>' + escapeHtml(parsed.fileName) + '</strong>';
+    html += '<span style="font-size:.8rem;color:var(--muted)">' + escapeHtml(parsed.category) + '</span>';
+    html += '</div>';
+    html += '<div class="move-metrics" style="margin-top:.6rem;gap:.5rem">';
+    html += '<div class="move-metric" style="padding:.5rem"><div class="metric-label">Date</div><div class="metric-value">' + escapeHtml(parsed.startDate) + '</div></div>';
+    html += '<div class="move-metric" style="padding:.5rem"><div class="metric-label">Distance</div><div class="metric-value">' + parsed.distanceKm.toFixed(2) + ' km</div></div>';
+    html += '<div class="move-metric" style="padding:.5rem"><div class="metric-label">Duration</div><div class="metric-value">' + parsed.durationMin.toFixed(0) + ' min</div></div>';
+    html += '<div class="move-metric" style="padding:.5rem"><div class="metric-label">Pace</div><div class="metric-value">' + paceTxt + '/km</div></div>';
+    html += '<div class="move-metric" style="padding:.5rem"><div class="metric-label">Avg HR</div><div class="metric-value">' + (parsed.avgHr || '–') + '</div></div>';
+    html += '<div class="move-metric" style="padding:.5rem"><div class="metric-label">Laps</div><div class="metric-value">' + parsed.splits.length + '</div></div>';
+    html += '</div>';
+    if (parsed.splits.length) {
+      html += '<div style="margin-top:.6rem;font-size:.8rem;color:var(--muted)">' + parsed.splits.length + ' lap split' + (parsed.splits.length === 1 ? '' : 's') + ' detected (stored with the workout).</div>';
+    }
+    if (dup) {
+      html += '<div style="margin-top:.6rem"><div style="font-size:.85rem;color:var(--tracker-red)">A workout already exists for ' + escapeHtml(parsed.startDate) + '.</div>';
+      html += '<button class="tracker-btn small secondary" onclick="fitConfirm(\'' + String(parsed.fileName).replace(/'/g, "\\'") + '\', true)">Overwrite existing</button> ';
+      html += '<button class="tracker-btn small secondary" onclick="fitSkip(\'' + String(parsed.fileName).replace(/'/g, "\\'") + '\')">Skip this file</button></div>';
+    } else {
+      html += '<button class="tracker-btn small secondary" onclick="fitConfirm(\'' + String(parsed.fileName).replace(/'/g, "\\'") + '\', false)">Use this activity</button>';
+    }
+    html += '</div>';
+    fitPreviews.insertAdjacentHTML('beforeend', html);
+  }
+
+  window.fitConfirm = function (fileName, overwrite) {
+    var p = fitParsedByName[fileName];
+    if (!p) return;
+    pendingFit = p;
+    if (overwrite) {
+      var dup = findDuplicate(p.startMs);
+      if (dup) pendingFit.overwriteId = dup.id;
+    }
+    prefillFitForm(pendingFit);
+    fitMessage.textContent = 'Prefilled into the workout form. Add RPE &amp; pain, then Save Workout.';
+    fitPreviews.innerHTML = '';
+  };
+
+  window.fitSkip = function (fileName) {
+    fitMessage.textContent = 'Skipped ' + escapeHtml(fileName) + '.';
+    fitPreviews.innerHTML = '';
+    fitParsedByName[fileName] = null;
+  };
+
+  function prefillFitForm(p) {
+    document.getElementById('wo-date').value = p.startDate;
+    woCategory.value = p.category;
+    woExercisesGroup.style.display = woCategory.value === 'running' ? 'none' : 'grid';
+    document.getElementById('wo-distance').value = p.distanceKm.toFixed(2);
+    document.getElementById('wo-duration').value = Math.round(p.durationMin);
+    document.getElementById('wo-pace').value = p.paceSecPerKm ? fmtMmSs(p.paceSecPerKm) : '';
+    document.getElementById('wo-hr').value = p.avgHr || '';
+    document.getElementById('wo-hrmax').value = p.maxHr || '';
+    showWoForm(true);
+  }
+
+  function handleFitFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    fitMessage.textContent = '';
+    fitPreviews.innerHTML = '';
+    var fitFiles = Array.from(fileList).filter(function (f) { return f.name.toLowerCase().endsWith('.fit'); });
+    var zipFiles = Array.from(fileList).filter(function (f) { return f.name.toLowerCase().endsWith('.zip'); });
+    var skipped = fileList.length - fitFiles.length - zipFiles.length;
+    if (skipped) fitMessage.textContent = 'Skipping ' + skipped + ' non-.fit/.zip file' + (skipped === 1 ? '' : 's') + '.';
+    var pending = fitFiles.length + zipFiles.length;
+    if (pending === 0) { fitMessage.textContent = 'No .fit or .zip files to parse.'; return; }
+    var done = function () {
+      pending--;
+      if (pending <= 0 && fitPreviews.children.length === 0 && !fitMessage.textContent) {
+        fitMessage.textContent = 'No valid FIT sessions found.';
+      }
+    };
+    fitFiles.forEach(function (file) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var parsed = parseFitBuffer(ev.target.result, file.name);
+        fitParsedByName[file.name] = parsed;
+        renderFitPreview(parsed);
+        done();
+      };
+      reader.onerror = function () { fitMessage.textContent = 'Could not read ' + escapeHtml(file.name); done(); };
+      reader.readAsArrayBuffer(file);
+    });
+    zipFiles.forEach(function (file) {
+      if (!window.JSZip) { fitMessage.textContent = 'ZIP support not loaded.'; done(); return; }
+      window.JSZip.loadAsync(file).then(function (zip) {
+        var fitEntries = Object.keys(zip.files).filter(function (n) { return n.toLowerCase().endsWith('.fit'); });
+        if (!fitEntries.length) { fitMessage.textContent = 'No .fit files inside ' + escapeHtml(file.name) + '.'; done(); return; }
+        fitEntries.forEach(function (entryName) {
+          zip.files[entryName].async('arraybuffer').then(function (ab) {
+            var parsed = parseFitBuffer(ab, entryName);
+            fitParsedByName[entryName] = parsed;
+            renderFitPreview(parsed);
+            done();
+          }).catch(function () { fitMessage.textContent = 'Failed to read ' + escapeHtml(entryName) + ' from zip.'; done(); });
+        });
+      }).catch(function () { fitMessage.textContent = 'Could not open zip ' + escapeHtml(file.name) + '.'; done(); });
+    });
+  }
+
+  fitInput.addEventListener('change', function (e) { handleFitFiles(e.target.files); });
+  fitDropzone.addEventListener('click', function () { fitInput.click(); });
+  fitDropzone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    handleFitFiles(e.dataTransfer.files);
+  });
 
   // ---------- Load Management ----------
   function renderLoadManagement() {
@@ -1373,6 +1981,11 @@
       byWeek[wk].push(w);
     });
     var weeks = Object.keys(byWeek).sort();
+    if (!weeks.length) {
+      table.innerHTML = emptyState('No load data yet.', 'btn-new-workout', 'Log workout', 'wo-date');
+      metrics.innerHTML = '';
+      return;
+    }
     var current = weeks[weeks.length - 1];
     var prev = weeks.length >= 2 ? weeks[weeks.length - 2] : null;
 
@@ -1486,7 +2099,7 @@
       exs.forEach(function (exName) {
         var log = getExerciseLog(exName);
         var latest = log.length ? log[log.length - 1] : null;
-        html += '<div class="tracker-expandable">';
+        html += '<details class="tracker-expandable">';
         html += '<summary>' + escapeHtml(exName) + (latest ? ' &middot; last: ' + latest.date : '') + '</summary>';
         html += '<div class="tracker-expandable-content">';
         html += '<div class="tracker-form">';
@@ -1504,7 +2117,7 @@
         html += '<div class="tracker-field"><label>RPE (0-10)</label><input type="number" id="ex-rpe-' + exName.replace(/\s+/g, '-') + '" min="0" max="10"></div>';
         html += '<div class="tracker-field"><label>Pain (0-10)</label><input type="number" id="ex-pain-' + exName.replace(/\s+/g, '-') + '" min="0" max="10"></div>';
         html += '<div class="tracker-field full"><label>Notes</label><textarea id="ex-notes-' + exName.replace(/\s+/g, '-') + '" rows="2"></textarea></div>';
-        html += '<div class="tracker-field full"><button class="tracker-btn small primary" onclick="saveExerciseLog(\'' + exName.replace(/'/g, "\\'") + '\')">Save entry</button> <button class="tracker-btn small secondary" onclick="showExerciseHistory(\'' + exName.replace(/'/g, "\\'") + '\')">History</button></div>';
+        html += '<div class="tracker-field full"><button class="tracker-btn small secondary" onclick="saveExerciseLog(\'' + exName.replace(/'/g, "\\'") + '\')">Save entry</button> <button class="tracker-btn small secondary" onclick="showExerciseHistory(\'' + exName.replace(/'/g, "\\'") + '\')">History</button></div>';
         html += '<div id="ex-history-' + exName.replace(/\s+/g, '-') + '" style="margin-top:.75rem"></div>';
         var prog = computeProgression(exName);
         html += '<div class="tracker-field full" style="font-size:.85rem;border-top:1px solid var(--line);padding-top:.6rem;margin-top:.4rem">';
@@ -1513,7 +2126,7 @@
         html += '</div>';
         html += '</div>';
         html += '</div>';
-        html += '</div>';
+        html += '</details>';
       });
     });
     container.innerHTML = html;
@@ -1715,19 +2328,19 @@
       id: Date.now().toString(),
       exercise: exerciseName,
       date: new Date().toISOString().slice(0, 10),
-      baseline: parseFloat(document.getElementById('ex-base-' + safe).value) || null,
-      current: parseFloat(document.getElementById('ex-current-' + safe).value) || null,
-      target: parseFloat(document.getElementById('ex-target-' + safe).value) || null,
-      pSets: parseInt(document.getElementById('ex-psets-' + safe).value, 10) || null,
-      aSets: parseInt(document.getElementById('ex-asets-' + safe).value, 10) || null,
-      pReps: parseInt(document.getElementById('ex-preps-' + safe).value, 10) || null,
-      aReps: parseInt(document.getElementById('ex-areps-' + safe).value, 10) || null,
-      pWeight: parseFloat(document.getElementById('ex-pweight-' + safe).value) || null,
-      aWeight: parseFloat(document.getElementById('ex-aweight-' + safe).value) || null,
-      pDur: parseFloat(document.getElementById('ex-pdur-' + safe).value) || null,
-      aDur: parseFloat(document.getElementById('ex-adur-' + safe).value) || null,
-      rpe: parseInt(document.getElementById('ex-rpe-' + safe).value, 10) || null,
-      pain: parseInt(document.getElementById('ex-pain-' + safe).value, 10) || null,
+      baseline: parseFloatOrNull(document.getElementById('ex-base-' + safe).value),
+      current: parseFloatOrNull(document.getElementById('ex-current-' + safe).value),
+      target: parseFloatOrNull(document.getElementById('ex-target-' + safe).value),
+      pSets: parseIntOrNull(document.getElementById('ex-psets-' + safe).value),
+      aSets: parseIntOrNull(document.getElementById('ex-asets-' + safe).value),
+      pReps: parseIntOrNull(document.getElementById('ex-preps-' + safe).value),
+      aReps: parseIntOrNull(document.getElementById('ex-areps-' + safe).value),
+      pWeight: parseFloatOrNull(document.getElementById('ex-pweight-' + safe).value),
+      aWeight: parseFloatOrNull(document.getElementById('ex-aweight-' + safe).value),
+      pDur: parseFloatOrNull(document.getElementById('ex-pdur-' + safe).value),
+      aDur: parseFloatOrNull(document.getElementById('ex-adur-' + safe).value),
+      rpe: parseIntOrNull(document.getElementById('ex-rpe-' + safe).value),
+      pain: parseIntOrNull(document.getElementById('ex-pain-' + safe).value),
       notes: document.getElementById('ex-notes-' + safe).value.trim(),
       value: parseFloat(document.getElementById('ex-current-' + safe).value) || null
     };
@@ -1777,7 +2390,7 @@
     { name: '5 km race', target: 'Below 20 minutes' }
   ];
 
-  function renderBenchmarks() {
+  function renderBenchmarksLegacy() {
     var container = document.getElementById('benchmarks-list');
     if (!container) return;
     var existing = {};
@@ -1786,27 +2399,29 @@
     BENCHMARKS.forEach(function (b) {
       var saved = existing[b.name];
       var status = saved ? saved.status : 'not-attempted';
-      var statusLabel = { 'not-attempted': 'Not attempted', 'in-progress': 'In progress', 'achieved': 'Target achieved' }[status];
+      var badge = { 'not-attempted': 'not-started', 'in-progress': 'in-progress', achieved: 'completed' }[status] || 'not-started';
+      var statusLabel = statusLabels[badge];
       html += '<tr>' +
         '<td>' + escapeHtml(b.name) + '</td>' +
         '<td>' + escapeHtml(b.target) + '</td>' +
         '<td>' + (saved ? escapeHtml(saved.actual) : '–') + '</td>' +
         '<td>' + (saved ? escapeHtml(saved.date) : '–') + '</td>' +
-        '<td><span class="tracker-status ' + status + '">' + statusLabel + '</span></td>' +
-        '<td><button class="tracker-btn small secondary" onclick="saveBenchmark(\'' + b.name.replace(/'/g, "\\'") + '\')">Record</button></td>' +
+        '<td><span class="tracker-status ' + badge + '">' + statusLabel + '</span></td>' +
+        '<td><button class="tracker-btn small secondary" onclick="saveBenchmark(event, \'' + b.name.replace(/'/g, "\\'") + '\')">Record</button></td>' +
         '</tr>';
     });
     html += '</tbody></table>';
     container.innerHTML = html;
   }
 
-  window.saveBenchmark = function (name) {
-    var row = event.target.closest('tr');
+  window.saveBenchmark = function (evt, name) {
+    var row = evt.target.closest('tr');
     var actualInput = row.querySelector('.bm-actual');
     var dateInput = row.querySelector('.bm-date');
     var actual = actualInput ? actualInput.value.trim() : '';
     var date = dateInput ? dateInput.value : new Date().toISOString().slice(0, 10);
-    var status = actual ? 'achieved' : 'not-attempted';
+    // Recording a value marks "in-progress"; "achieved" is reserved for a verified result.
+    var status = actual ? 'in-progress' : 'not-attempted';
     var entry = { name: name, actual: actual, date: date, status: status };
     var idx = (AppData.benchmarks || []).findIndex(function (b) { return b.name === name; });
     if (!AppData.benchmarks) AppData.benchmarks = [];
@@ -1817,7 +2432,7 @@
     if (window.renderDashboard) renderDashboard();
   };
   // inject input cells into benchmark rows on render - replace Record column with inputs
-  var _origRenderBenchmarks = renderBenchmarks;
+  var _origRenderBenchmarks = renderBenchmarksLegacy;
   renderBenchmarks = function () {
     var container = document.getElementById('benchmarks-list');
     if (!container) return;
@@ -1827,18 +2442,22 @@
     BENCHMARKS.forEach(function (b) {
       var saved = existing[b.name];
       var status = saved ? saved.status : 'not-attempted';
-      var statusLabel = { 'not-attempted': 'Not attempted', 'in-progress': 'In progress', 'achieved': 'Target achieved' }[status];
+      var badge = { 'not-attempted': 'not-started', 'in-progress': 'in-progress', achieved: 'completed' }[status] || 'not-started';
+      var statusLabel = statusLabels[badge];
       html += '<tr>' +
         '<td>' + escapeHtml(b.name) + '</td>' +
         '<td>' + escapeHtml(b.target) + '</td>' +
         '<td><input type="text" class="bm-actual" value="' + escapeHtml(saved ? saved.actual : '') + '" placeholder="actual"></td>' +
         '<td><input type="date" class="bm-date" value="' + escapeHtml(saved ? saved.date : '') + '"></td>' +
-        '<td><span class="tracker-status ' + status + '">' + statusLabel + '</span></td>' +
-        '<td><button class="tracker-btn small secondary" onclick="saveBenchmark(\'' + b.name.replace(/'/g, "\\'") + '\')">Record</button></td>' +
+        '<td><span class="tracker-status ' + badge + '">' + statusLabel + '</span></td>' +
+        '<td><button class="tracker-btn small secondary" onclick="saveBenchmark(event, \'' + b.name.replace(/'/g, "\\'") + '\')">Record</button></td>' +
         '</tr>';
     });
     html += '</tbody></table>';
-    container.innerHTML = html;
+    container.innerHTML = (Object.keys(existing).length ? '' :
+      emptyState('No benchmark results recorded yet.', '', 'Record a benchmark', 'tracker-first-benchmark')) + html;
+    var firstInput = container.querySelector('.bm-actual');
+    if (firstInput) firstInput.id = 'tracker-first-benchmark';
   };
 
   window.renderBenchmarks = renderBenchmarks;
@@ -1851,24 +2470,25 @@
       (AppData.exerciseLogs || []).forEach(function (l) { exs.add(l.exercise); });
       sel.innerHTML = '<option value="">All</option>' + Array.from(exs).sort().map(function (e) { return '<option>' + escapeHtml(e) + '</option>'; }).join('');
     }
-    drawChart('chart-weekly-distance', drawWeeklyDistanceChart);
-    drawChart('chart-training-load', drawTrainingLoadChart);
-    drawChart('chart-5k-progression', draw5kChart);
-    drawChart('chart-pain-fatigue', drawPainFatigueChart);
-    drawChart('chart-baseline-current-target', drawBaselineCurrentTargetChart);
-    drawChart('chart-askip-volume', drawAskipVolumeChart);
-    drawChart('chart-strength-progression', drawStrengthProgressionChart);
-    drawChart('chart-adherence', drawAdherenceChart);
+    drawChart('chart-weekly-distance', drawWeeklyDistanceChart, 'No running workouts yet.', 'btn-new-workout', 'Log a workout', 'wo-date');
+    drawChart('chart-training-load', drawTrainingLoadChart, 'No load data yet.', 'btn-new-workout', 'Log a workout', 'wo-date');
+    drawChart('chart-5k-progression', draw5kChart, 'No 5K assessments yet.', 'btn-new-assessment', 'Start baseline assessment', 'base-date');
+    drawChart('chart-pain-fatigue', drawPainFatigueChart, 'No pain/fatigue data yet.', 'btn-new-workout', 'Log a workout', 'wo-date');
+    drawChart('chart-baseline-current-target', drawBaselineCurrentTargetChart, 'No 5K data yet.', 'btn-new-assessment', 'Start baseline assessment', 'base-date');
+    drawChart('chart-askip-volume', drawAskipVolumeChart, 'No A-skip data yet.', 'btn-new-workout', 'Log a workout', 'wo-date');
+    drawChart('chart-strength-progression', drawStrengthProgressionChart, 'No strength data yet.', 'btn-new-workout', 'Log a workout', 'wo-date');
+    drawChart('chart-adherence', drawAdherenceChart, 'No programme data yet.', 'btn-init-programme', 'Initialize 24-week plan');
   }
 
-  function drawChart(id, drawFn) {
+  function drawChart(id, drawFn, emptyLabel, btnId, btnLabel, focusId) {
     var el = document.getElementById(id);
     if (!el) return;
-    var rect = el.getBoundingClientRect() || { width: 400, height: 220 };
-    var w = Math.max(rect.width, 300), h = 220;
-    el.innerHTML = '<svg width="' + w + '" height="' + h + '" style="display:block;background:var(--surface)"></svg>';
-    var svg = el.querySelector('svg');
-    drawFn(svg, w, h);
+    var w = el.clientWidth || 300, h = el.clientHeight || 200;
+    el.innerHTML = '<svg width="100%" height="100%" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' +
+      escapeHtml(el.parentElement.querySelector('h3').textContent) + '" style="display:block"></svg>';
+    if (!drawFn(el.querySelector('svg'), w, h) && emptyLabel) {
+      el.innerHTML = emptyState(escapeHtml(emptyLabel), btnId, btnLabel, focusId);
+    }
   }
 
   function svgLine(svg, w, h, points, stroke, fill) {
@@ -1887,7 +2507,7 @@
       byWeek[wk] = (byWeek[wk] || 0) + wo.distance;
     });
     var weeks = Object.keys(byWeek).sort();
-    if (!weeks.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No running data</text>'; return; }
+    if (!weeks.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No running data</text>'; return false; }
     var maxD = Math.max.apply(null, weeks.map(function (wk) { return byWeek[wk]; }));
     var pad = 40, chartW = w - pad, chartH = h - 40;
     var pts = weeks.map(function (wk, i) {
@@ -1901,6 +2521,7 @@
     svg.innerHTML = grid + '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="var(--brand)" stroke-width="2" />' +
       '<text x="' + pad + '" y="' + (h - 5) + '" font-size="11" fill="var(--muted)">' + weeks[0] + '</text>' +
       '<text x="' + (w - 40) + '" y="' + (h - 5) + '" font-size="11" fill="var(--muted)" text-anchor="end">' + weeks[weeks.length - 1] + '</text>';
+    return true;
   }
 
   function drawTrainingLoadChart(svg, w, h) {
@@ -1912,7 +2533,7 @@
       byWeek[wk] = (byWeek[wk] || 0) + wo.duration * wo.rpe;
     });
     var weeks = Object.keys(byWeek).sort();
-    if (!weeks.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No load data</text>'; return; }
+    if (!weeks.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No load data</text>'; return false; }
     var maxL = Math.max.apply(null, weeks.map(function (wk) { return byWeek[wk]; }));
     var pad = 40, chartW = w - pad, chartH = h - 40;
     var grid = '';
@@ -1925,11 +2546,12 @@
     });
     svg.innerHTML = grid + '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="var(--tracker-accent)" stroke-width="2" />' +
       '<text x="' + pad + '" y="' + (h - 5) + '" font-size="11" fill="var(--muted)">' + weeks[0] + '</text>';
+    return true;
   }
 
   function draw5kChart(svg, w, h) {
     var assessments = (AppData.assessments || []).filter(function (a) { return a.current5kSec; }).sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
-    if (!assessments.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No 5K data</text>'; return; }
+    if (!assessments.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No 5K data</text>'; return false; }
     var maxS = Math.max.apply(null, assessments.map(function (a) { return a.current5kSec; }));
     var pad = 50, chartW = w - pad - 30, chartH = h - 40;
     var grid = '';
@@ -1942,6 +2564,7 @@
     });
     svg.innerHTML = grid + '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="var(--tracker-green)" stroke-width="2" />' +
       '<text x="10" y="15" font-size="11" fill="var(--muted)">5K seconds</text>';
+    return true;
   }
 
   function drawPainFatigueChart(svg, w, h) {
@@ -1951,54 +2574,58 @@
       var y2 = h - 20 - ((wo.fatigue || 0) / 10) * (h - 40);
       return { x: i / (workouts.length - 1 || 1) * (w - 40) + 20, knee: y1, fatigue: y2 };
     });
-    if (!pts.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No data</text>'; return; }
-    var line1 = '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.knee; }).join(' ') + '" fill="none" stroke="var(--tracker-red)" stroke-width="2" />';
-    var line2 = '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.fatigue; }).join(' ') + '" fill="none" stroke="var(--tracker-amber)" stroke-width="2" />';
-    svg.innerHTML = line1 + line2 + '<text x="10" y="15" font-size="11" fill="var(--tracker-red)">Knee pain</text><text x="10" y="30" font-size="11" fill="var(--tracker-amber)">Fatigue</text>';
+    if (!pts.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No data</text>'; return false; }
+    var line1 = '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.knee; }).join(' ') + '" fill="none" stroke="var(--brand)" stroke-width="2" />';
+    var line2 = '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.fatigue; }).join(' ') + '" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-dasharray="4,2" />';
+    svg.innerHTML = line1 + line2;
+    return true;
   }
 
   function drawBaselineCurrentTargetChart(svg, w, h) {
     var assessments = (AppData.assessments || []).filter(function (a) { return a.current5kSec; }).sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+    if (!assessments.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No 5K data</text>'; return false; }
     var baseline = assessments[0], latest = assessments[assessments.length - 1];
     var targetSec = 20 * 60; // sub-20 = 1200 sec
     var pad = 50, chartW = w - pad - 40, chartH = h - 40;
     var maxS = Math.max(targetSec, baseline ? baseline.current5kSec : 0, latest ? latest.current5kSec : 0);
     var grid = '<line x1="' + pad + '" y1="' + (h - 20 - (targetSec / maxS) * chartH) + '" x2="' + (pad + chartW) + '" y2="' + (h - 20 - (targetSec / maxS) * chartH) + '" stroke="var(--tracker-green)" stroke-width="1" stroke-dasharray="4,2" />';
-    grid += '<text x="' + (pad + chartW + 5) + '" y="' + (h - 20 - (targetSec / maxS) * chartH) + '" font-size="10" fill="var(--tracker-green)">Sub-20 target</text>';
     var pts = assessments.map(function (a, i) {
       return { x: pad + (i / (assessments.length - 1 || 1)) * chartW, y: h - 20 - (a.current5kSec / maxS) * chartH };
     });
     svg.innerHTML = grid + '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="var(--brand)" stroke-width="2" />' +
       '<text x="10" y="15" font-size="11" fill="var(--muted)">Baseline &#8594; current &#8594; target (lower is faster)</text>';
+    return true;
   }
 
   function drawAskipVolumeChart(svg, w, h) {
     var log = AppData.askipLog || [];
-    if (!log.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No A-skip data</text>'; return; }
+    if (!log.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No A-skip data</text>'; return false; }
     var pad = 40, chartW = w - pad, chartH = h - 40;
-    var maxC = Math.max.apply(null, log.map(function (e) { return e.estimatedContacts || 0; }));
+    var maxC = Math.max(1, Math.max.apply(null, log.map(function (e) { return e.estimatedContacts || 0; })));
     var pts = log.map(function (e, i) {
       return { x: pad + (i / (log.length - 1 || 1)) * chartW, y: h - 20 - ((e.estimatedContacts || 0) / maxC) * chartH };
     });
     svg.innerHTML = '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="var(--tracker-accent)" stroke-width="2" />' +
       '<text x="10" y="15" font-size="11" fill="var(--muted)">Estimated foot contacts per stage</text>';
+    return true;
   }
 
   function drawStrengthProgressionChart(svg, w, h) {
     var logs = (AppData.exerciseLogs || []).filter(function (l) { return l.weight != null; }).sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
-    if (!logs.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No strength data</text>'; return; }
+    if (!logs.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No strength data</text>'; return false; }
     var pad = 40, chartW = w - pad, chartH = h - 40;
-    var maxW = Math.max.apply(null, logs.map(function (l) { return l.weight || 0; }));
+    var maxW = Math.max(1, Math.max.apply(null, logs.map(function (l) { return l.weight || 0; })));
     var pts = logs.map(function (l, i) {
       return { x: pad + (i / (logs.length - 1 || 1)) * chartW, y: h - 20 - ((l.weight || 0) / maxW) * chartH };
     });
     svg.innerHTML = '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="var(--tracker-green)" stroke-width="2" />' +
       '<text x="10" y="15" font-size="11" fill="var(--muted)">Strength weight progression (kg)</text>';
+    return true;
   }
 
   function drawAdherenceChart(svg, w, h) {
     var weeks = (AppData.programme && AppData.programme.weeks) || [];
-    if (!weeks.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No programme data</text>'; return; }
+    if (!weeks.length) { svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No programme data</text>'; return false; }
     var pad = 40, chartW = w - pad, chartH = h - 40;
     var pts = weeks.map(function (wk, i) {
       var done = wk.status === 'completed' ? 100 : wk.status === 'in-progress' ? 50 : 0;
@@ -2006,6 +2633,7 @@
     });
     svg.innerHTML = '<polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="var(--brand)" stroke-width="2" />' +
       '<text x="10" y="15" font-size="11" fill="var(--muted)">Week completion / adherence</text>';
+    return true;
   }
 
   window.renderAnalytics = renderAnalytics;
@@ -2078,7 +2706,7 @@
 
   document.getElementById('btn-reset-data').addEventListener('click', function () {
     if (!confirm('Reset ALL data? This cannot be undone.')) return;
-    AppData = defaultData;
+    AppData = defaultData();
     saveData(AppData);
     renderDashboard();
     renderBaselineList();
@@ -2092,6 +2720,16 @@
   });
 
   window.renderTabDashboard = renderDashboard;
+  window.renderTabBaseline = renderBaselineList;
+  window.renderTabTrainingPlan = function () { renderTrainingPlan(); renderPrescriptions(); };
+  window.renderTabLogWorkout = renderWorkoutList;
+  window.renderTabLoadManagement = renderLoadManagement;
+  window.renderTabCalendar = renderCalendar;
+  window.renderTabAskip = renderAskipChallenge;
+  window.renderTabExerciseProgression = function () { renderExerciseList(null); };
+  window.renderTabBenchmarks = renderBenchmarks;
+  window.renderTabAnalytics = renderAnalytics;
+  window.renderTabSettings = function () {};
 })();
 </script>
 </body>
