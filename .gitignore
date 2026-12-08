@@ -1,0 +1,6 @@
+*.pdf
+*.fit
+*.exe
+node_modules/
+dist/
+.env

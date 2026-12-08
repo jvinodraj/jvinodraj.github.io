@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Move Tracker | Projects | Vinodraj Jayaraman</title>
+<meta name="description" content="Track daily movement — steps, active minutes, workouts, sedentary breaks and streaks. Browser-only, no account required.">
+<link rel="canonical" href="https://jvinodraj.github.io/tools/move-tracker.html">
+<meta property="og:title" content="Move Tracker | Projects | Vinodraj Jayaraman">
+<meta property="og:description" content="Track daily movement — steps, active minutes, workouts, sedentary breaks and streaks. Browser-only, no account required.">
+<meta property="og:url" content="https://jvinodraj.github.io/tools/move-tracker.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/analytics.js" defer></script>
+<script src="../assets/site.js" defer></script>
+<style>
+:root {
+  --move-brand: #0f766e;
+  --move-accent: #b45309;
+  --move-green: #15803d;
+  --move-red: #b91c1c;
+  --move-amber: #d97706;
+}
+.move-wrap { width: min(100% - 1.5rem, 1100px); margin-inline: auto; }
+.move-page-head { padding: 1.5rem 0 1rem; }
+.move-eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--brand); margin: 0 0 .5rem; }
+.move-h1 { font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 700; letter-spacing: -0.02em; margin: 0 0 .5rem; }
+.move-lead { font-size: 1rem; color: var(--muted); margin-bottom: 1.5rem; max-width: 60ch; }
+
+/* Tab navigation */
+.move-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; overflow-x: auto; }
+.move-tab { flex-shrink: 0; padding: .75rem 1rem; font-size: .9rem; font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.move-tab:hover { color: var(--text); background: var(--chip); }
+.move-tab.active { color: var(--brand); border-bottom-color: var(--brand); background: var(--chip); }
+
+/* Tab panels */
+.move-panel { display: none; }
+.move-panel.active { display: block; }
+
+/* Section headings */
+.move-section { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.move-section:first-of-type { border-top: 0; }
+.move-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.move-section-head h2 { margin: 0; }
+
+/* Metric cards */
+.move-metrics { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); margin-bottom: 1.5rem; }
+.move-metric { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
+.move-metric .metric-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25rem; }
+.move-metric .metric-value { font-size: 1.5rem; font-weight: 600; color: var(--text); }
+.move-metric .metric-sub { font-size: .8rem; color: var(--muted); margin-top: .25rem; }
+
+/* Buttons */
+.move-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: 999px; font: 500 .9rem var(--font); text-decoration: none; border: 1px solid var(--line); cursor: pointer; }
+.move-btn.primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.move-btn.primary:hover { background: var(--brand-strong); }
+.move-btn.secondary { background: transparent; color: var(--brand); }
+.move-btn.secondary:hover { background: var(--chip); }
+.move-btn.small { padding: .35rem .7rem; font-size: .85rem; }
+.move-btn.danger { color: var(--move-red); border-color: var(--move-red); }
+.move-btn.danger:hover { background: color-mix(in srgb, var(--move-red) 10%, transparent); }
+
+/* Log table */
+.move-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-bottom: 1rem; }
+.move-table th, .move-table td { border-bottom: 1px solid var(--line); padding: .6rem .75rem; text-align: left; }
+.move-table th { font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-size: .75rem; }
+.move-table tr:hover { background: var(--chip); }
+
+/* Forms */
+.move-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+.move-field { display: flex; flex-direction: column; gap: .4rem; }
+.move-field label { font-size: .85rem; font-weight: 500; color: var(--text); }
+.move-field input, .move-field select, .move-field textarea {
+  padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: .9rem;
+}
+.move-field input:focus, .move-field select:focus, .move-field textarea:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+.move-field.full { grid-column: 1 / -1; }
+
+/* Status badges */
+.move-status { display: inline-block; font-size: .78rem; font-weight: 500; padding: .2rem .6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+.move-status.not-started { background: var(--chip); color: var(--muted); }
+.move-status.in-progress { background: color-mix(in srgb, var(--brand) 15%, transparent); color: var(--brand-strong); }
+.move-status.completed { background: color-mix(in srgb, var(--move-green) 15%, transparent); color: var(--move-green); }
+.move-status.repeated { background: color-mix(in srgb, var(--move-amber) 15%, transparent); color: var(--move-amber); }
+
+/* Expandable cards */
+.move-expandable { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: .75rem; background: var(--surface); overflow: hidden; }
+.move-expandable summary { padding: .85rem 1rem; font-weight: 600; cursor: pointer; list-style: none; background: var(--bg); color: var(--text); }
+.move-expandable summary:hover { background: var(--chip); }
+.move-expandable-content { padding: 1rem; }
+
+/* Charts */
+.move-chart { height: 220px; width: 100%; margin-bottom: 1rem; }
+
+/* Disclaimer */
+.move-disclaimer { font-size: .8rem; color: var(--muted); background: var(--chip); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-top: 1.5rem; }
+
+/* Modal */
+.move-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: rgba(13,21,20,.4); backdrop-filter: blur(4px); padding: 1rem; }
+.move-modal.open { display: flex; }
+.move-modal-content { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; width: min(92vw, 520px); max-height: 90vh; overflow-y: auto; }
+.move-modal-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
+.move-modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); line-height: 1; }
+
+/* Streak chips */
+.move-streak { display: inline-flex; gap: .35rem; align-items: center; font-variant-numeric: tabular-nums; }
+.move-streak-day { width: 14px; height: 14px; border-radius: 3px; }
+.move-streak-day.done { background: var(--move-green); }
+.move-streak-day.missed { background: var(--move-red); }
+.move-streak-day.current { background: var(--move-amber); box-shadow: 0 0 0 2px color-mix(in srgb, var(--move-amber) 40%, transparent); }
+
+/* Progress bar */
+.move-progress { margin: 1rem 0 1.5rem; }
+.move-progress-label { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: .35rem; }
+.move-progress-bar { height: 8px; background: var(--chip); border-radius: 4px; overflow: hidden; }
+.move-progress-fill { height: 100%; background: var(--brand); width: 0%; transition: width .3s ease; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .move-tabs { gap: 0; }
+  .move-tab { padding: .6rem .5rem; font-size: .8rem; }
+}
+</style>
+<script src="assets/analytics.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">Vinodraj Jayaraman</a>
+    <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="projects.html">Projects</a></li><li><a href="blog.html">Blog</a></li><li><a href="resume.html">Resume</a></li><li><a href="contact.html">Contact</a></li></ul>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#9680;</button>
+  </div>
+</header>
+<main id="main">
+<div class="move-wrap">
+  <div class="move-page-head">
+    <p class="move-eyebrow">Projects · Move Tracker</p>
+    <h1 class="move-h1">Move Tracker</h1>
+    <p class="move-lead">Log daily steps, active minutes, workouts and sedentary breaks. Streaks, weekly roll-ups and export — all stored in your browser, no account needed.</p>
+  </div>
+
+  <nav class="move-tabs" aria-label="Tracker sections">
+    <a class="move-tab active" href="#tab-dashboard">Dashboard</a>
+    <a class="move-tab" href="#tab-log">Log Activity</a>
+    <a class="move-tab" href="#tab-history">History</a>
+    <a class="move-tab" href="#tab-goals">Goals</a>
+    <a class="move-tab" href="#tab-streaks">Streaks</a>
+    <a class="move-tab" href="#tab-export">Export</a>
+  </nav>
+
+  <!-- Dashboard -->
+  <section id="tab-dashboard" class="move-panel active move-section" aria-labelledby="dash-head">
+    <div class="move-section-head"><h2 id="dash-head">Dashboard</h2></div>
+    <div id="dash-content"></div>
+    <div class="move-disclaimer">This tracker is for personal movement logging only. It is not medical advice. Consult a professional before making significant changes to your activity level.</div>
+  </section>
+
+  <!-- Log Activity -->
+  <section id="tab-log" class="move-panel move-section" aria-labelledby="log-head">
+    <div class="move-section-head">
+      <h2 id="log-head">Log Activity</h2>
+      <button class="move-btn primary" id="btn-log-today">Fill with today&rsquo;s date</button>
+    </div>
+    <div id="log-message" style="margin-bottom:1rem;color:var(--move-red);font-size:.9rem;"></div>
+    <form id="log-form" class="move-form" novalidate>
+      <input type="hidden" id="log-id">
+      <div class="move-field">
+        <label for="log-date">Date</label>
+        <input type="date" id="log-date" required>
+      </div>
+      <div class="move-field">
+        <label for="log-steps">Steps</label>
+        <input type="number" id="log-steps" min="0" step="1" placeholder="0">
+      </div>
+      <div class="move-field">
+        <label for="log-active">Active minutes</label>
+        <input type="number" id="log-active" min="0" step="1" placeholder="0">
+      </div>
+      <div class="move-field">
+        <label for="log-workout">Workout minutes</label>
+        <input type="number" id="log-workout" min="0" step="1" placeholder="0">
+      </div>
+      <div class="move-field">
+        <label for="log-breaks">Sedentary breaks</label>
+        <input type="number" id="log-breaks" min="0" step="1" placeholder="0">
+      </div>
+      <div class="move-field full">
+        <label for="log-notes">Notes</label>
+        <textarea id="log-notes" rows="2" placeholder="How did it feel?"></textarea>
+      </div>
+      <div class="move-field full">
+        <button type="button" class="move-btn primary" id="btn-save-log">Save log</button>
+        <button type="button" class="move-btn secondary" id="btn-cancel-log">Cancel</button>
+      </div>
+    </form>
+    <div id="log-list" style="margin-top:1.5rem"></div>
+  </section>
+
+  <!-- History -->
+  <section id="tab-history" class="move-panel move-section" aria-labelledby="hist-head">
+    <div class="move-section-head"><h2 id="hist-head">History</h2></div>
+    <div class="move-form" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); margin-bottom:1rem">
+      <div class="move-field"><label>From date</label><input type="date" id="hist-from"></div>
+      <div class="move-field"><label>To date</label><input type="date" id="hist-to"></div>
+    </div>
+    <div id="hist-table"></div>
+  </section>
+
+  <!-- Goals -->
+  <section id="tab-goals" class="move-panel move-section" aria-labelledby="goals-head">
+    <div class="move-section-head"><h2 id="goals-head">Goals</h2></div>
+    <p class="muted" style="max-width:60ch;margin-bottom:1rem">Set your daily targets. Dashboard progress is measured against these.</p>
+    <form id="goals-form" class="move-form" novalidate>
+      <div class="move-field">
+        <label for="goal-steps">Daily steps goal</label>
+        <input type="number" id="goal-steps" min="0" step="100" value="8000" required>
+      </div>
+      <div class="move-field">
+        <label for="goal-active">Daily active minutes goal</label>
+        <input type="number" id="goal-active" min="0" step="5" value="30" required>
+      </div>
+      <div class="move-field">
+        <label for="goal-breaks">Daily sedentary breaks goal</label>
+        <input type="number" id="goal-breaks" min="0" step="1" value="4" required>
+      </div>
+      <div class="move-field full">
+        <button type="button" class="move-btn primary" id="btn-save-goals">Save goals</button>
+      </div>
+    </form>
+    <div id="goals-message" style="margin-top:1rem;font-size:.9rem;"></div>
+  </section>
+
+  <!-- Streaks -->
+  <section id="tab-streaks" class="move-panel move-section" aria-labelledby="streaks-head">
+    <div class="move-section-head"><h2 id="streaks-head">Streaks</h2></div>
+    <p class="muted" style="max-width:60ch;margin-bottom:1rem">A day counts when steps meet or exceed your goal. Current streak = consecutive days meeting goal up to today.</p>
+    <div id="streaks-content"></div>
+  </section>
+
+  <!-- Export -->
+  <section id="tab-export" class="move-panel move-section" aria-labelledby="export-head">
+    <div class="move-section-head"><h2 id="export-head">Export</h2></div>
+    <p class="muted" style="max-width:60ch;margin-bottom:1rem">Download your data as CSV or JSON. All data lives in your browser&rsquo;s localStorage; export regularly to keep a backup.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="move-btn secondary" id="btn-export-csv">Export CSV</button>
+      <button class="move-btn secondary" id="btn-export-json">Export JSON</button>
+      <button class="move-btn secondary" id="btn-import-json">Import JSON</button>
+      <input type="file" id="import-file" style="display:none" accept=".json">
+      <button class="move-btn danger small" id="btn-reset-data">Reset all data</button>
+    </div>
+    <div id="export-message" style="margin-top:1rem;font-size:.9rem;"></div>
+  </section>
+
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; 2026 Vinodraj Jayaraman &middot; Chennai, India</span>
+    <span><a href="https://github.com/jvinodraj" target="_blank" rel="noopener noreferrer">GitHub</a> &middot; <a href="https://www.linkedin.com/in/vinodrajj/" target="_blank" rel="noopener noreferrer">LinkedIn</a> &middot; <a href="mailto:vinodraj.j@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script>
+(function () {
+  var STORAGE_KEY = 'move-tracker-v1';
+  var DATA_VERSION = 1;
+
+  var defaultData = {
+    version: DATA_VERSION,
+    settings: { goalSteps: 8000, goalActiveMin: 30, goalSedentaryBreaks: 4 },
+    logs: [] // { id, date, steps, activeMin, workoutMin, sedentaryBreaks, notes }
+  };
+
+  function loadData() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultData;
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== DATA_VERSION) return defaultData;
+      return parsed;
+    } catch (e) { return defaultData; }
+  }
+  function saveData(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { console.warn('localStorage save failed', e); }
+  }
+  var AppData = loadData();
+
+  function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  }); }
+
+  // ---------- Tab navigation ----------
+  var tabs = document.querySelectorAll('.move-tab');
+  var panels = document.querySelectorAll('.move-panel');
+  function switchTab(tabId) {
+    var tab = document.querySelector('.move-tab[href="#' + tabId + '"]');
+    if (!tab) return;
+    tabs.forEach(function (t) { t.classList.remove('active'); });
+    panels.forEach(function (p) { p.classList.remove('active'); });
+    tab.classList.add('active');
+    var target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+    var renderFn = window['render' + tabId.charAt(0).toUpperCase() + tabId.slice(1)];
+    if (typeof renderFn === 'function') renderFn();
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      e.preventDefault();
+      switchTab(tab.getAttribute('href').slice(1));
+    });
+  });
+
+  // ---------- Helpers ----------
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function logForDate(date) { return AppData.logs.find(function (l) { return l.date === date; }) || null; }
+  function weekStart(date) {
+    var d = new Date(date);
+    var day = d.getDay();
+    var diff = d.getDate() - day + (day === 0 ? -6 : 1);
+    var monday = new Date(d.setDate(diff));
+    return monday.toISOString().slice(0, 10);
+  }
+  function weekDates(start) {
+    var dates = [];
+    var d = new Date(start);
+    for (var i = 0; i < 7; i++) { dates.push(new Date(d)); d.setDate(d.getDate() + 1); }
+    return dates;
+  }
+  function fmtNum(n) { return (n || 0).toString(); }
+  function fmtMin(n) { var m = Math.round(n || 0); var h = Math.floor(m / 60), mm = m % 60; return h ? h + 'h ' + mm + 'm' : mm + 'm'; }
+
+  // ---------- Dashboard ----------
+  window.renderDashboard = function () {
+    var container = document.getElementById('dash-content');
+    if (!container) return;
+    var today = todayStr();
+    var log = logForDate(today);
+    var goals = AppData.settings;
+
+    var steps = log ? log.steps : 0;
+    var active = log ? log.activeMin : 0;
+    var workout = log ? log.workoutMin : 0;
+    var breaks = log ? log.sedentaryBreaks : 0;
+
+    var html = '';
+    html += '<div class="move-metrics">';
+    html += '<div class="move-metric"><div class="metric-label">Steps today</div><div class="metric-value">' + fmtNum(steps) + '</div><div class="metric-sub">goal ' + goals.goalSteps + '</div></div>';
+    html += '<div class="move-metric"><div class="metric-label">Active minutes</div><div class="metric-value">' + fmtNum(active) + '</div><div class="metric-sub">goal ' + goals.goalActiveMin + ' min</div></div>';
+    html += '<div class="move-metric"><div class="metric-label">Workout minutes</div><div class="metric-value">' + fmtNum(workout) + '</div><div class="metric-sub">included above</div></div>';
+    html += '<div class="move-metric"><div class="metric-label">Sedentary breaks</div><div class="metric-value">' + fmtNum(breaks) + '</div><div class="metric-sub">goal ' + goals.goalSedentaryBreaks + '</div></div>';
+    html += '<div class="move-metric"><div class="metric-label">Days logged</div><div class="metric-value">' + AppData.logs.length + '</div><div class="metric-sub">all time</div></div>';
+    var totalSteps = AppData.logs.reduce(function (s, l) { return s + (l.steps || 0); }, 0);
+    html += '<div class="move-metric"><div class="metric-label">Lifetime steps</div><div class="metric-value">' + fmtNum(totalSteps) + '</div><div class="metric-sub">across ' + AppData.logs.length + ' day' + (AppData.logs.length === 1 ? '' : 's') + '</div></div>';
+    html += '</div>';
+
+    var pct = goals.goalSteps ? Math.min(100, Math.round((steps / goals.goalSteps) * 100)) : 0;
+    html += '<div class="move-section">';
+    html += '<div class="move-section-head"><h2>Today&rsquo;s progress</h2></div>';
+    html += '<div class="move-progress"><div class="move-progress-label"><span>Steps <span id="dash-pct">' + pct + '%</span></span></div>';
+    html += '<div class="move-progress-bar"><div class="move-progress-fill" id="dash-fill" style="width:' + pct + '%"></div></div></div>';
+    html += '<p class="muted" style="font-size:.85rem">' + (log ? 'Logged today.' : 'No activity logged for today yet. Use Log Activity to add it.') + '</p>';
+    html += '</div>';
+
+    container.innerHTML = html;
+  };
+
+  // ---------- Log Activity ----------
+  var logForm = document.getElementById('log-form');
+  var logMessage = document.getElementById('log-message');
+  var logList = document.getElementById('log-list');
+  var btnLogToday = document.getElementById('btn-log-today');
+  var btnSaveLog = document.getElementById('btn-save-log');
+  var btnCancelLog = document.getElementById('btn-cancel-log');
+  var logIdInput = document.getElementById('log-id');
+
+  function resetLogForm() {
+    logForm.reset();
+    logIdInput.value = '';
+    logMessage.textContent = '';
+    document.getElementById('log-date').value = todayStr();
+  }
+
+  btnLogToday.addEventListener('click', function () {
+    document.getElementById('log-date').value = todayStr();
+    logMessage.textContent = '';
+  });
+
+  btnCancelLog.addEventListener('click', function () { resetLogForm(); });
+
+  btnSaveLog.addEventListener('click', function () {
+    var date = document.getElementById('log-date').value;
+    if (!date) { logMessage.textContent = 'Date is required.'; return; }
+    var entry = {
+      id: logIdInput.value || Date.now().toString(),
+      date: date,
+      steps: parseInt(document.getElementById('log-steps').value, 10) || 0,
+      activeMin: parseInt(document.getElementById('log-active').value, 10) || 0,
+      workoutMin: parseInt(document.getElementById('log-workout').value, 10) || 0,
+      sedentaryBreaks: parseInt(document.getElementById('log-breaks').value, 10) || 0,
+      notes: document.getElementById('log-notes').value || ''
+    };
+    var idx = AppData.logs.findIndex(function (l) { return l.id === entry.id; });
+    if (idx >= 0) AppData.logs[idx] = entry; else AppData.logs.push(entry);
+    saveData(AppData);
+    resetLogForm();
+    renderLogList();
+    renderDashboard();
+    if (typeof renderHistory === 'function') renderHistory();
+    if (typeof renderStreaks === 'function') renderStreaks();
+  });
+
+  function renderLogList() {
+    if (!logList) return;
+    var sorted = AppData.logs.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+    if (!sorted.length) { logList.innerHTML = '<p class="muted">No activity logs yet.</p>'; return; }
+    var html = '<table class="move-table"><thead><tr><th>Date</th><th>Steps</th><th>Active min</th><th>Workout min</th><th>Breaks</th><th>Notes</th><th></th></tr></thead><tbody>';
+    sorted.forEach(function (l) {
+      html += '<tr>' +
+        '<td>' + escapeHtml(l.date) + '</td>' +
+        '<td>' + fmtNum(l.steps) + '</td>' +
+        '<td>' + fmtNum(l.activeMin) + '</td>' +
+        '<td>' + fmtNum(l.workoutMin) + '</td>' +
+        '<td>' + fmtNum(l.sedentaryBreaks) + '</td>' +
+        '<td>' + escapeHtml(l.notes) + '</td>' +
+        '<td><button class="move-btn small secondary" onclick="editLog(\'' + String(l.id).replace(/'/g, "\\'") + '\')">Edit</button> ' +
+        '<button class="move-btn small danger" onclick="deleteLog(\'' + String(l.id).replace(/'/g, "\\'") + '\')">Delete</button></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table>';
+    logList.innerHTML = html;
+  }
+
+  window.editLog = function (id) {
+    var l = AppData.logs.find(function (x) { return x.id === id; });
+    if (!l) return;
+    logIdInput.value = l.id;
+    document.getElementById('log-date').value = l.date;
+    document.getElementById('log-steps').value = l.steps;
+    document.getElementById('log-active').value = l.activeMin;
+    document.getElementById('log-workout').value = l.workoutMin;
+    document.getElementById('log-breaks').value = l.sedentaryBreaks;
+    document.getElementById('log-notes').value = l.notes;
+    logMessage.textContent = '';
+  };
+
+  window.deleteLog = function (id) {
+    if (!confirm('Delete this activity log?')) return;
+    AppData.logs = AppData.logs.filter(function (x) { return x.id !== id; });
+    saveData(AppData);
+    renderLogList();
+    renderDashboard();
+    if (typeof renderHistory === 'function') renderHistory();
+    if (typeof renderStreaks === 'function') renderStreaks();
+  };
+
+  // ---------- History ----------
+  window.renderHistory = function () {
+    var container = document.getElementById('hist-table');
+    if (!container) return;
+    var from = document.getElementById('hist-from').value;
+    var to = document.getElementById('hist-to').value;
+    var filtered = AppData.logs.filter(function (l) {
+      if (from && l.date < from) return false;
+      if (to && l.date > to) return false;
+      return true;
+    }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+    if (!filtered.length) { container.innerHTML = '<p class="muted">No logs in this range.</p>'; return; }
+    var html = '<table class="move-table"><thead><tr><th>Date</th><th>Steps</th><th>Active min</th><th>Workout min</th><th>Breaks</th></tr></thead><tbody>';
+    filtered.forEach(function (l) {
+      html += '<tr>' +
+        '<td>' + escapeHtml(l.date) + '</td>' +
+        '<td>' + fmtNum(l.steps) + '</td>' +
+        '<td>' + fmtNum(l.activeMin) + '</td>' +
+        '<td>' + fmtNum(l.workoutMin) + '</td>' +
+        '<td>' + fmtNum(l.sedentaryBreaks) + '</td>' +
+        '</tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  };
+  document.getElementById('hist-from').addEventListener('change', renderHistory);
+  document.getElementById('hist-to').addEventListener('change', renderHistory);
+
+  // ---------- Goals ----------
+  window.renderGoals = function () {
+    var g = AppData.settings;
+    document.getElementById('goal-steps').value = g.goalSteps;
+    document.getElementById('goal-active').value = g.goalActiveMin;
+    document.getElementById('goal-breaks').value = g.goalSedentaryBreaks;
+  };
+  document.getElementById('btn-save-goals').addEventListener('click', function () {
+    AppData.settings.goalSteps = parseInt(document.getElementById('goal-steps').value, 10) || 0;
+    AppData.settings.goalActiveMin = parseInt(document.getElementById('goal-active').value, 10) || 0;
+    AppData.settings.goalSedentaryBreaks = parseInt(document.getElementById('goal-breaks').value, 10) || 0;
+    saveData(AppData);
+    renderGoals();
+    renderDashboard();
+    if (typeof renderStreaks === 'function') renderStreaks();
+    document.getElementById('goals-message').textContent = 'Goals saved.';
+  });
+
+  // ---------- Streaks ----------
+  window.renderStreaks = function () {
+    var container = document.getElementById('streaks-content');
+    if (!container) return;
+    var goal = AppData.settings.goalSteps;
+    var logsByDate = {};
+    AppData.logs.forEach(function (l) { logsByDate[l.date] = l; });
+    var today = new Date(todayStr());
+    var current = 0, best = 0, run = 0;
+    var days = [];
+    for (var i = 0; i < 365; i++) {
+      var d = new Date(today);
+      d.setDate(today.getDate() - i);
+      var ds = d.toISOString().slice(0, 10);
+      var met = logsByDate[ds] && logsByDate[ds].steps >= goal;
+      days.push({ date: ds, met: met });
+      if (i === 0) { if (met) { current = 1; run = 1; } else { current = 0; run = 0; } }
+      else {
+        if (met) { run++; if (i === 1 || days[i-1].met) { /* continue */ } if (i === 1) current = run; }
+        else { run = 0; }
+      }
+      if (met && run > best) best = run;
+    }
+    // recompute current streak properly from today backwards
+    current = 0;
+    for (var i = 0; i < days.length; i++) {
+      if (days[i].met) current++;
+      else break;
+    }
+    var html = '';
+    html += '<div class="move-metrics">';
+    html += '<div class="move-metric"><div class="metric-label">Current streak</div><div class="metric-value">' + current + '</div><div class="metric-sub">day' + (current === 1 ? '' : 's') + ' meeting goal</div></div>';
+    html += '<div class="move-metric"><div class="metric-label">Best streak</div><div class="metric-value">' + best + '</div><div class="metric-sub">day' + (best === 1 ? '' : 's') + '</div></div>';
+    html += '<div class="move-metric"><div class="metric-label">Daily goal</div><div class="metric-value">' + fmtNum(goal) + '</div><div class="metric-sub">steps</div></div>';
+    html += '</div>';
+    html += '<div class="move-streak" style="margin-top:1rem">';
+    var show = days.slice(0, 30).reverse();
+    show.forEach(function (day, idx) {
+      var cls = day.met ? 'done' : 'missed';
+      if (idx === show.length - 1 && day.met) cls = 'current';
+      html += '<span class="move-streak-day ' + cls + '" title="' + escapeHtml(day.date) + '"></span>';
+    });
+    html += '</div>';
+    html += '<p class="muted" style="font-size:.85rem;margin-top:.5rem">Last 30 days (rightmost = today). Filled = goal met.</p>';
+    container.innerHTML = html;
+  };
+
+  // ---------- Export / Import / Reset ----------
+  document.getElementById('btn-export-csv').addEventListener('click', function () {
+    var rows = ['date,steps,active_min,workout_min,sedentary_breaks,notes'];
+    AppData.logs.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); }).forEach(function (l) {
+      rows.push([l.date, l.steps, l.activeMin, l.workoutMin, l.sedentaryBreaks, '"' + (l.notes || '').replace(/"/g, '""') + '"'].join(','));
+    });
+    var blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'move-tracker.csv'; a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById('export-message').textContent = 'CSV exported.';
+  });
+  document.getElementById('btn-export-json').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(AppData, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'move-tracker.json'; a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById('export-message').textContent = 'JSON exported.';
+  });
+  document.getElementById('btn-import-json').addEventListener('click', function () {
+    document.getElementById('import-file').click();
+  });
+  document.getElementById('import-file').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        if (!parsed || parsed.version !== DATA_VERSION) { throw new Error('unsupported version'); }
+        AppData = parsed;
+        saveData(AppData);
+        renderDashboard();
+        renderLogList();
+        renderHistory();
+        renderGoals();
+        renderStreaks();
+        document.getElementById('export-message').textContent = 'JSON imported.';
+      } catch (err) {
+        document.getElementById('export-message').textContent = 'Import failed: ' + escapeHtml(err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+  document.getElementById('btn-reset-data').addEventListener('click', function () {
+    if (!confirm('Reset all move tracker data? This cannot be undone.')) return;
+    AppData = defaultData;
+    saveData(AppData);
+    renderDashboard();
+    renderLogList();
+    renderHistory();
+    renderGoals();
+    renderStreaks();
+    document.getElementById('export-message').textContent = 'All data reset.';
+  });
+
+  // ---------- Init ----------
+  renderDashboard();
+  renderLogList();
+  renderGoals();
+  renderStreaks();
+  switchTab('dashboard');
+
+})();
+</script>
+</body>
+</html>
